@@ -4,14 +4,16 @@
 
 ## Quick start
 
-Use Python 3.10+ in the repository root. Keep run records local. The example creates a new directory so an existing record is preserved. Choose another directory on subsequent runs.
+Use Python 3.10+ in the repository root. Keep run records local. Choose a fresh output filename for each run. Stop if a command fails so you do not accidentally inspect a previous run.
 
 ```sh
 python3 tools/check_gates.py --require-plaintext
 python3 -m tools.pico plan examples/phase-b/suite.json
 mkdir -p build
-mkdir build/my-replay && python3 -m tools.pico run examples/phase-b/suite.json > build/my-replay/run.json
-python3 -m tools.pico replay examples/phase-b/suite.json build/my-replay/run.json
+python3 -m tools.pico validate examples/phase-b/suite.json
+python3 -m tools.pico run examples/phase-b/suite.json --output build/run.json
+python3 -m tools.pico verify examples/phase-b/suite.json build/run.json
+python3 -m tools.pico replay examples/phase-b/suite.json build/run.json
 ```
 
 Use [single.json](../../examples/phase-b/single.json) for one case or [suite.json](../../examples/phase-b/suite.json) for full coverage. Check the exit code before consuming output. A shell redirect can leave an empty file after an error.
@@ -59,20 +61,41 @@ All seven caps use the same inclusive positive integer rules. JSON `remaining` i
 | Command | Exit 0 | Exit 1 |
 |---|---|---|
 | list | Catalogue, including an empty result | — |
+| validate | Valid specification, no policy decision | — |
+| verify | Consistent PASS record, supplied digest matches if present | Consistent FAIL record |
+| compare | No regression and second suite passes | Regression or second suite fails or is incomplete |
 | plan | WITHIN_LIMITS, no generation | LIMIT_EXCEEDED or SCOPE_REJECTED |
 | run | PASS after all checks | LIMIT_EXCEEDED or SCOPE_REJECTED before generation, or FAIL for failed accuracy |
 | replay | Exact match and current PASS | Changed record, policy refusal or current failure |
 
-Invalid arguments, denied authorization, malformed specifications, unavailable files and integrity errors exit 2 with a generic diagnostic and no result JSON. Run records include an aggregate [report](g0-validation-report.md), its SHA-256, the workload byte digest, generator revision, index digest, source digest and runtime identifiers. They omit raw values, command paths, usernames and hostnames. The source digest covers the named Python modules used by this workflow. The report digest uses sorted two-space-indented JSON with a final LF.
+Invalid arguments, denied authorization, malformed specifications, unavailable files and integrity errors exit 2 with a bounded diagnostic and no result JSON. Run records include an aggregate [report](g0-validation-report.md), its SHA-256, the workload byte digest, generator revision, index digest, source digest and runtime identifiers. They omit raw values, command paths, usernames and hostnames. The source digest covers the named Python modules used by this workflow. The report digest uses sorted two-space-indented JSON with a final LF.
 
 Replay regenerates the requested fixture data and compares the complete newly serialized record with the earlier stdout bytes (maximum 128 KiB). It never executes instructions from that record. A different workload formatting, platform, Python version or source change can cause a mismatch even when the numeric results agree. A matching failed run still exits 1. This local equality check does not authenticate the earlier run.
+
+## Reliable local files and comparisons
+
+Every value-taking option can appear once. Repetition fails even with identical values or mixed `--option=value` and `--option value` forms. Abbreviations are disabled. Use `validate` to diagnose syntax, version, fixture selection and policy fields without generating data. Diagnostics use fixed wording and approved field names. A valid workload may still exceed its limits. Use `plan` to check them.
+
+All commands accept `--output PATH`. Use an existing trusted local directory with hard-link support. Pico writes a private temporary file there, flushes and syncs it, then links the completed file into place. An existing entry, including a dangling symlink or a competing writer's file, prevents publication. There is no overwrite fallback. This provides atomic visibility without a crash-durability guarantee for the directory. A successfully written result produces a SHA-256 receipt on stdout. Exit 1 can also save a refusal, failed result or mismatch. Only a completed JSON run is suitable for verification and replay.
+
+```sh
+# Retain the original receipt separately. Supply its 64 lowercase hex digits.
+python3 -m tools.pico verify examples/phase-b/suite.json build/run.json --sha256 "$RUN_SHA256"
+# Create a second run with the same workload and compare in chronological order.
+python3 -m tools.pico run examples/phase-b/suite.json --output build/next.json
+python3 -m tools.pico compare build/run.json build/next.json --format text
+```
+
+[Offline verification](../../tools/run_records.py) reads regular files up to 4 KiB for workloads and 128 KiB per record or report. It checks canonical JSON bytes, the exact workload hash, recomputed static plan, generator, manifest fields, pinned full-suite index, report hash, aggregate counts, allowed failure IDs and decision. It does not generate fixtures or recalculate numerical results. A different source digest is reported separately so historical records can be inspected. For single runs only the index digest format can be checked independently. Without a separately trusted whole-file digest, coordinated edits can preserve internal consistency. A receipt establishes byte equality only to the extent that the receipt is trusted. Use replay to rerun the calculation.
+
+`compare` accepts either two canonical full-suite run records with identical declared plans or two full-suite aggregate JSON reports. It validates both with the existing [report checks](../../tools/report_checks.py) and requires matching report sources. It has no original workload files, so verify each run against its own specification first. Raw reports carry no workload policy. Single runs and mixed input kinds are rejected. New failed IDs or increased missing counts in any coverage group constitute regression. A previously failed ID may now be missing. Check the second verdict even when no regression is reported.
 
 ## Replay diagnostics
 
 ```sh
 mkdir -p build
-mkdir build/replay-v2 && python3 -m tools.pico run examples/phase-b/suite-v2.json > build/replay-v2/run.json
-python3 -m tools.pico replay examples/phase-b/suite-v2.json build/replay-v2/run.json --format text
+python3 -m tools.pico run examples/phase-b/suite-v2.json --output build/run-v2.json
+python3 -m tools.pico replay examples/phase-b/suite-v2.json build/run-v2.json --format text
 ```
 
 [Replay](../../tools/replay.py) compares bytes first. Only a mismatch adds the JSON `differences` list. The labels identify changed sections, not a proven cause. No previous file values, paths or arbitrary keys are echoed.
@@ -111,3 +134,12 @@ Both example commands ran in separate processes with the CLI syntax above. Local
 - `python3 -m unittest discover -s tests` passed 67/67. The archived invalid-input command above passed separately. Only the real CKKS test remained excluded under the hold.
 - The v2 suite plan reported 2,950,224 total input bytes, 5,736 logical outputs, 312,612 products and 1,049,608 bytes for the largest fixture. All 1,012 fixtures passed. Separate run and replay processes matched exactly using ignored `build/phase-b-suite-v2.json`. Its aggregate report equalled the prior v1 suite report. The archived v1 single record correctly produced a source mismatch with current PASS.
 - `python3 tools/check_gates.py` returned G0 8/9 HOLD and G1–G6 HOLD. Plaintext readiness returned 0 and strict G0 returned 1 as expected.
+
+## Verification record · six reliability tasks
+
+11 December 2026 · Base 564e6cf · Darwin arm64, CPython 3.14.7. No dependency or workload schema changes. The [duplicate option tests](../../tests/test_phase_b_cli.py) and [reliability suite](../../tests/test_cli_reliability.py) cover ambiguous arguments, offline record verification, workload diagnostics, suite comparisons, no-clobber export and separate-process CLI workflows. Tests include injected sync/link errors, a competing destination, altered records with recomputed report hashes, a synthetic regression and denied authorization.
+
+- `python3 -m unittest discover -s tests -p test_cli_reliability.py` passed 6/6. Final `python3 -m unittest discover -s tests` passed 74/74. From experiments/phase-0, `python3 -m unittest -v test_benchmark.TestBenchmark.test_invalid_input` passed. The archived real CKKS test was excluded under G0-07. No other skips.
+- Used the commands above with `examples/phase-b/suite-v2.json` and ignored `build/phase-b-reliability.json`. Validation succeeded, the saved receipt verified, source matched and replay returned MATCH. All 1,012 fixtures passed with 5,736 outputs and zero failures or omissions. Comparison against preserved `build/phase-b-suite-v2.json` found zero deltas, no regression and no coverage loss. Parsed reports were identical.
+- Run SHA-256 `c11e3e49a5a93fb691048ecb532000a0461a31acf1fb9e202c643aedc843ba33`. Source SHA-256 `fb68fc4d6e04c8620861368081c276a3c6b4d1d8737fee1601b23b10b6f7cec2`. Report SHA-256 `78982c5154a45a11fac469100009ffdda2c035093ecca38eed88740e21312b22`.
+- `python3 tools/check_gates.py` returned G0 8/9 HOLD and G1–G6 HOLD. `--require-plaintext` returned READY and `--require G0` exited 1 as expected. No new gate credit or signoff.

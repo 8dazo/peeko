@@ -17,6 +17,27 @@ def catalogue(dimension=None, batch=None, case=None):
 
 
 def summary(result):
+    if "valid" in result:
+        return f"Valid v{result['version']} workload | {result['fixture']} | no execution"
+    if "consistent" in result:
+        digest = "checked" if result["digest_checked"] else "not supplied"
+        source = "matches" if result["source_matches"] else "differs"
+        return (f"Consistent record | decision {result['decision']} | source {source} | "
+                f"external digest {digest}")
+    if "comparison" in result:
+        changes = result["comparison"]
+        delta = changes["fixture_deltas"]
+        lines = [f"Suite {result['before_status']} -> {result['after_status']}",
+                 "Regression  " + ("yes" if changes["regression"] else "no"),
+                 "Coverage loss  " + ("yes" if changes["coverage_loss"] else "no"),
+                 f"Fixture changes  {delta['passed']:+} passed, {delta['failed']:+} failed, "
+                 f"{delta['missing']:+} missing",
+                 f"Change in passing outputs  {changes['passing_output_delta']:+}"]
+        for key, label in (("new_failed_fixture_ids", "New failures"),
+                           ("no_longer_failed_fixture_ids", "No longer listed as failed")):
+            if changes[key]:
+                lines.append(label + "  " + ", ".join(changes[key]))
+        return "\n".join(lines)
     if "match" in result:
         status = "MATCH" if result["match"] else "MISMATCH"
         lines = [f"Replay {status} | current decision {result['current_decision']}"]

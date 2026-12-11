@@ -55,6 +55,15 @@ class ExtendedCliTests(unittest.TestCase):
             self.assertIn("d8-b32-batch-00", self.cli("list", "--batch", 32, "--format", "text"))
             export.assert_not_called()
 
+    def test_duplicate_options_never_override(self):
+        with patch("tools.pico.export") as export:
+            for option, first, last in (("--dimension", 8, 50), ("--batch", 32, 128),
+                                        ("--case", "bias", "signed"), ("--format", "json", "text")):
+                for repeat in (first, last):
+                    self.cli("list", option, first, f"{option}={repeat}", expected=2)
+            self.cli("run", SINGLE, "--format=json", "--format", "text", expected=2)
+            export.assert_not_called()
+
     def test_command_boundaries(self):
         for args in (("list", "--dimension", 9), ("list", "--case", "PRIVATE"),
                      ("run", SINGLE, "--format", "PRIVATE"), ("plan", SINGLE, "--case", "bias")):

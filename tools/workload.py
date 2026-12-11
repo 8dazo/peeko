@@ -9,17 +9,21 @@ LIMITS = ("input_bytes", "outputs", "products")
 V2_LIMITS = LIMITS + ("fixtures", "dimension", "batch", "fixture_bytes")
 
 
+class WorkloadError(ValueError):
+    """Messages must be fixed text or contain only allowlisted field names."""
+
+
 def _unique(pairs):
     result = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError("Duplicate JSON field")
+            raise WorkloadError("Remove duplicate JSON fields.")
         result[key] = value
     return result
 
 
 def _reject_number(value):
-    raise ValueError("Only integers are allowed")
+    raise WorkloadError("Use integer numbers only.")
 
 
 def strict_json(raw):
@@ -65,28 +69,34 @@ class Workload:
 def parse_workload(raw: bytes) -> Workload:
     """Only select existing catalogue entries. The JSON cannot name files or code."""
     if len(raw) > 4096:
-        raise ValueError("Workload too large")
-    data = strict_json(raw)
+        raise WorkloadError("Limit the workload to 4096 bytes.")
+    try:
+        data = strict_json(raw)
+    except WorkloadError:
+        raise
+    except (ValueError, RecursionError):
+        raise WorkloadError("Supply valid UTF-8 JSON.") from None
     if type(data) is not dict or data.keys() != {"version", "operation", "fixture", "policy"}:
-        raise ValueError("Invalid workload fields")
+        raise WorkloadError("Specify only version, operation, fixture and policy.")
     version = data["version"]
     if type(version) is not int or version not in (1, 2) or data["operation"] != "synthetic_affine":
-        raise ValueError("Unsupported workload")
+        raise WorkloadError("Use version 1 or 2 and operation synthetic_affine.")
     policy = data["policy"]
     metrics = LIMITS if version == 1 else V2_LIMITS
     keys = {"max_" + key for key in metrics} | {"accuracy"}
     if version == 2:
         keys.add("require_suite")
     if type(policy) is not dict or policy.keys() != keys or policy["accuracy"] != "g0-real-v2":
-        raise ValueError("Unsupported policy")
+        raise WorkloadError("Use g0-real-v2 and exactly these policy fields: " + ", ".join(sorted(keys)))
     limits = tuple((key, policy["max_" + key]) for key in metrics)
-    if any(type(value) is not int or not 1 <= value <= 2**63 - 1 for _, value in limits):
-        raise ValueError("Invalid resource limit")
+    for metric, value in limits:
+        if type(value) is not int or not 1 <= value <= 2**63 - 1:
+            raise WorkloadError(f"Set max_{metric} to an integer from 1 through 2^63 - 1.")
     require_suite = policy.get("require_suite", False)
     if type(require_suite) is not bool:
-        raise ValueError("Invalid coverage policy")
+        raise WorkloadError("Set require_suite to true or false.")
     fixture = data["fixture"]
     specs = tuple(s for s in suite() if fixture == "suite" or s.fixture_id == fixture)
     if not specs:
-        raise ValueError("Unknown fixture")
+        raise WorkloadError("Choose suite or a fixture ID from the list command.")
     return Workload(fixture, specs, version, limits, require_suite)

@@ -6,11 +6,12 @@
 
 ## Run a synthetic plaintext check
 
-Use Python 3.10+ from the repository root. The [Phase B guide](docs/research/g0-phase-b.md) explains the specification, static limits, JSON decisions and exact replay. No installation required.
+Use Python 3.10+ from the repository root. The [Phase B guide](docs/research/g0-phase-b.md) explains the specification, static limits, JSON decisions, safe export, offline verification, comparison and exact replay. No installation required.
 
 ```sh
 python3 tools/check_gates.py --require-plaintext
 python3 -m tools.pico list --batch 32 --format text
+python3 -m tools.pico validate examples/phase-b/suite-v2.json
 python3 -m tools.pico plan examples/phase-b/suite-v2.json --format text
 python3 -m tools.pico run examples/phase-b/single.json --format text
 ```

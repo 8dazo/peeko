@@ -97,8 +97,14 @@ On Darwin arm64 and Python 3.14.7, 59 repository tests and the isolated archived
 
 Darwin arm64 and Python 3.14.7. All 67 repository tests and the separate archived invalid-input test passed. Only the archived CKKS run was excluded. The v2 suite passed all 1,012 fixtures and 5,736 outputs, matched its own replay exactly and retained the Phase A report. Old single-run JSON showed only a source mismatch. Local record at `build/phase-b-suite-v2.json`. Plaintext READY, G0 8/9 HOLD, strict exit 1.
 
+## 2026-12-11 · Phase B reliability · base 564e6cf
+
+All six requested tasks are complete. The [guide and evidence](research/g0-phase-b.md#verification-record--six-reliability-tasks) cover repeated option rejection, offline verification, workload validation, suite comparisons, atomic no-clobber export and subprocess tests. Preserve receipts separately. Verification alone cannot authenticate a run or reproduce the calculation.
+
+Darwin arm64 and CPython 3.14.7. All 74 repository tests and the separate archived invalid-input test passed. The real CKKS test remained excluded. The local v2 run at `build/phase-b-reliability.json` verified against its receipt, replayed exactly and matched the prior aggregate report across 1,012 fixtures and 5,736 outputs. Plaintext READY, G0 8/9 HOLD, strict exit 1. No gate or signoff changes.
+
 ## Next action sequence
-1. Check the regular and plaintext gates. Use `python3 -m tools.pico list --batch 32 --format text` and the Phase B guide. All four requested extensions are implemented. Preserve v1 compatibility, strict byte replay and local-only reporting in follow-up work.
+1. Recheck gates and use the [Phase B guide](research/g0-phase-b.md) for local plaintext work. Preserve historical files and use fresh output names. No further scope expansion is authorized by this reliability update.
 2. Founder direction is to leave G0-07 indefinitely deferred. Do not schedule or resume rights research unless explicitly reopened. Preserve prior evidence. The hold still prevents encrypted work and later-gate advancement under ADR 0006.
 
 ## Copy into a new Codex session
