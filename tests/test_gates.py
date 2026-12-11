@@ -1,6 +1,6 @@
 import copy
 import unittest
-from tools.check_gates import evaluate, load
+from tools.check_gates import PLAINTEXT_DECISION, evaluate, load, plaintext_ready
 
 
 class GateTests(unittest.TestCase):
@@ -12,6 +12,47 @@ class GateTests(unittest.TestCase):
             if r["gate"] == gate:
                 r.update(status="Verified", evidence="synthetic-test-only")
         self.signoffs[gate].update(status="Approved", reviewer="test", evidence="synthetic-test-only")
+
+        if gate == "G0":
+            self.signoffs[gate]["encrypted_go"] = "synthetic-full-decision"
+
+    def prepare_plaintext(self):
+        self.signoffs["G0"].update(status="Pending", reviewer="", evidence="")
+        for r in self.rows:
+            if r["gate"] == "G0":
+                r.update(status="Blocked" if r["id"] == "G0-07" else "Verified",
+                         evidence=PLAINTEXT_DECISION if r["id"] == "G0-09" else "README.md")
+
+    def test_plaintext_cannot_advance(self):
+        self.prepare_plaintext()
+        self.approve("G1")
+        self.assertTrue(plaintext_ready(self.rows, self.signoffs))
+        self.assertTrue(all(g["decision"] == "HOLD" for g in evaluate(self.rows, self.signoffs).values()))
+        self.signoffs["G0"]["status"] = "Rejected"
+        self.assertFalse(plaintext_ready(self.rows, self.signoffs))
+
+    def test_plaintext_requires_exact_scope_and_evidence(self):
+        self.prepare_plaintext()
+        for r in self.rows:
+            if r["gate"] != "G0":
+                continue
+            for field, value in [("status", "Pending"), ("evidence", ""), ("evidence", "missing-file")]:
+                with self.subTest(item=r["id"], field=field, value=value):
+                    original = r[field]
+                    r[field] = value
+                    self.assertFalse(plaintext_ready(self.rows, self.signoffs))
+                    r[field] = original
+        next(r for r in self.rows if r["id"] == "G0-09")["evidence"] = "README.md"
+        self.assertFalse(plaintext_ready(self.rows, self.signoffs))
+
+    def test_full_gate_requires_distinct_go_and_rights(self):
+        self.approve("G0")
+        for go in ("", "  ", None, PLAINTEXT_DECISION, "./" + PLAINTEXT_DECISION):
+            self.signoffs["G0"]["encrypted_go"] = go
+            self.assertEqual(evaluate(self.rows, self.signoffs)["G0"]["decision"], "HOLD")
+        self.approve("G0")
+        next(r for r in self.rows if r["id"] == "G0-07")["status"] = "Blocked"
+        self.assertEqual(evaluate(self.rows, self.signoffs)["G0"]["decision"], "HOLD")
 
     def test_initial_state(self):
         # Use an explicit future-proof synthetic pending state.

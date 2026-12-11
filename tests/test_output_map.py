@@ -1,0 +1,44 @@
+import math
+import unittest
+from fractions import Fraction
+
+from tools.output_map import OutputMap
+
+
+class OutputMapTests(unittest.TestCase):
+    def setUp(self):
+        self.layout = OutputMap(4, (2, 0), (1, 3))
+        self.refs = (Fraction(1, 3), Fraction(-2))
+        self.values = [(0, -2.0), (1, 0.0), (2, 1 / 3), (3, -0.0)]
+
+    def test_noncontiguous_map_and_dense_map(self):
+        self.layout.validate(self.values, self.refs)
+        OutputMap(1, (0,), ()).validate([(0, 1.0)], (Fraction(1),))
+
+    def test_invalid_partition(self):
+        for args in [(0, (), ()), (1, (), (0,)), (True, (0,), ()), (2, (0,), ()),
+                     (2, (0, 0), ()), (3, (0,), (1, 1)), (2, (0,), (0,)),
+                     (2, (0,), (2,)), (2, (-1,), (0,)), (1, (False,), ()),
+                     (1, (0.0,), ()), (1, [0], ())]:
+            with self.subTest(args=args), self.assertRaises((TypeError, ValueError)):
+                OutputMap(*args)
+
+    def test_missing_extra_duplicate_reordered_and_malformed(self):
+        a, b, c, d = self.values
+        for values in [[a, b, c], [a, b, c, d, (4, 0.0)], [a, b, c, b], [a, d, c, b],
+                       [a, b, c, (4, 0.0)], [a, b, c, (3,)], [a, (True, 0.0), c, d]]:
+            with self.subTest(values=values), self.assertRaises(ValueError):
+                self.layout.validate(values, self.refs)
+
+    def test_every_output_and_padding_is_checked(self):
+        for slot in range(4):
+            for value in (0.25, math.inf, math.nan, 0j, False):
+                values = self.values.copy()
+                values[slot] = (slot, value)
+                with self.subTest(slot=slot, value=value), self.assertRaises((TypeError, ValueError)):
+                    self.layout.validate(values, self.refs)
+
+    def test_reference_order_count_and_type(self):
+        for refs in [self.refs[::-1], self.refs[:1], self.refs * 2, (1 / 3, Fraction(-2))]:
+            with self.subTest(refs=refs), self.assertRaises((TypeError, ValueError)):
+                self.layout.validate(self.values, refs)

@@ -9,6 +9,7 @@ GATES = tuple(f"G{i}" for i in range(7))
 COUNTS = dict(zip(GATES, (9, 10, 8, 7, 6, 8, 8)))
 STATUSES = {"Pending", "In progress", "Blocked", "Verified"}
 REVIEWS = {"Pending", "Approved", "Rejected"}
+PLAINTEXT_DECISION = "docs/research/g0-09-decision.md"
 
 
 def evaluate(rows, signoffs):
@@ -32,10 +33,34 @@ def evaluate(rows, signoffs):
         items = [r for r in rows if r["gate"] == g]
         done = sum(r["status"] == "Verified" and bool(r["evidence"].strip()) for r in items)
         approved = s["status"] == "Approved" and bool(s["reviewer"].strip()) and bool(s["evidence"].strip())
+        if g == "G0":
+            go = s.get("encrypted_go", "")
+            approved = (
+                approved and isinstance(go, str) and bool(go.strip())
+                and (ROOT / go.strip()).resolve() != (ROOT / PLAINTEXT_DECISION).resolve()
+            )
         passed = prior and done == len(items) and approved
         result[g] = {"required": len(items), "verified": done, "decision": "PASS" if passed else "HOLD"}
         prior = passed
     return result
+
+
+def plaintext_ready(rows, signoffs, root=ROOT):
+    """Check only the limited authorization in ADR 0006, never a gate pass."""
+    evaluate(rows, signoffs)
+    root = root.resolve()
+    items = {r["id"]: r for r in rows if r["gate"] == "G0"}
+    return (
+        signoffs["G0"]["status"] == "Pending"
+        and items["G0-09"]["evidence"] == PLAINTEXT_DECISION
+        and all(
+            r["status"] == ("Blocked" if key == "G0-07" else "Verified")
+            and bool(r["evidence"].strip())
+            and (root / r["evidence"]).resolve().is_relative_to(root)
+            and (root / r["evidence"]).is_file()
+            for key, r in items.items()
+        )
+    )
 
 
 def load(root=ROOT):
@@ -47,10 +72,17 @@ def load(root=ROOT):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--require", choices=GATES, help="Exit 1 unless this gate and predecessors pass")
+    checks = parser.add_mutually_exclusive_group()
+    checks.add_argument("--require", choices=GATES, help="Exit 1 unless this gate and predecessors pass")
+    checks.add_argument("--require-plaintext", action="store_true", help="Check only ADR 0006 local plaintext scope")
     args = parser.parse_args()
     try:
-        result = evaluate(*load())
+        rows, signoffs = load()
+        if args.require_plaintext:
+            ready = plaintext_ready(rows, signoffs)
+            print("G0 local synthetic plaintext only:", "READY" if ready else "HOLD")
+            return int(not ready)
+        result = evaluate(rows, signoffs)
     except (ValueError, KeyError, OSError, TypeError) as exc:
         print(f"Invalid roadmap: {exc}")
         return 2

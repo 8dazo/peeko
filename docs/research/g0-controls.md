@@ -1,0 +1,31 @@
+# G0 research controls and experiment proposal · 2026-12-11
+
+Historical draft. See the [security review](g0-security-review.md), [rights register](g0-rights.md) and [reviewed protocol](g0-protocol.md) for current findings. Originally drafted under [ADR 0003](../decisions/0003-public-g0.md). No experiment approved or run. Existing [security policy](../../SECURITY.md) applies.
+
+## G0-06 · Trust and cryptography inventory
+
+| Boundary | Proposed control | Unresolved check |
+|---|---|---|
+| Computation | Local OpenFHE CKKS. Model an honest-but-curious evaluator that sees public coefficients, ciphertexts, evaluation keys, shape and timing. Only the client sees private input and decrypts. | Local co-location simulates roles without process isolation. No malicious integrity, metadata protection or model secrecy. Review output disclosure and [CKKS risks](https://openfhe.org/security-of-ckks/). |
+| Key custody and storage | Fresh client keys per session, no persistence. Keep secrets, decryptions and key material out of artifacts. Retain only synthetic fixture provenance, configuration, error summaries, sizes and timings. | Review logging, temporary files, crash handling, retention and key lifetime. No real data. |
+| Transport | No remote evaluator or runtime TLS in this local proposal. Source acquisition is a separate supply-chain boundary. | Verify upstream provenance and hashes. Any network execution needs a new review of negotiated TLS, authentication and downgrade handling. |
+| Signing | No signed result claim. SHA-256 identifies bytes and cannot authenticate a publisher or prove correct computation. | Record release signature availability and verification. Do not trust unsigned remote results. |
+| Parameter policy | Historical classic-only runs are context. Require an explicit quantum target, actual N, full modulus chain including auxiliaries, distributions, scale, slots, depth, rotations, estimator version and independent assessment before a security conclusion. | Reject disabled, unknown or weaker policies. Keep any classical comparator separately labelled. No fallback or parameter assurance from an enum. |
+
+## G0-07 · Preliminary register and name screen
+
+- [Native OpenFHE v1.6.1](https://github.com/openfheorg/openfhe-development/releases/tag/v1.6.1) shows b59e1f2, consistent with the [archived full commit](../../experiments/phase-0/README.md). The [tagged BSD-2-Clause text](https://raw.githubusercontent.com/openfheorg/openfhe-development/v1.6.1/LICENSE) requires retaining notices and disclaimers in source and reproducing them in binary distribution materials. No patent clearance inferred. The [submodule list](https://raw.githubusercontent.com/openfheorg/openfhe-development/v1.6.1/.gitmodules) includes cereal, Google Benchmark, GoogleTest and gperftools. Identify which actually ship, their exact commits, notices and transitive terms.
+- [Python wheel 1.6.1.0.24.4](https://pypi.org/project/openfhe/1.6.1.0.24.4/) lists BSD-2-Clause and SHA-256 `8fcd65a0862d6640a255408b55a0df639790bac2cce2aec5f7df810b53af043a`. PyPI shows no provenance attestation. This is publisher metadata. No local artifact comparison or bundled-library audit was performed.
+- Before adoption, inventory exact releases, hashes, tools, distribution terms, patents and transitive dependencies for the plaintext oracle, build tools, estimator, harness and each submission via the [register template](../templates/dependency-review.md). Exclude unresolved components from adoption. HEIR and TenSEAL are reading references only here. [Pico's own license](../../LICENSE-STATUS.md) remains undecided.
+- [Brevis Pico](https://github.com/brevis-network/pico) already uses the name for a cryptography project. [Raspberry Pi Pico](https://www.raspberrypi.com/products/raspberry-pi-pico/) is another public use. Keep the working name internal to research. A jurisdiction and category-specific trademark review and naming decision remain open. No legal conclusion or rebrand.
+
+## G0-08 · Proposed preregistration for later review
+
+**Question.** Can the same synthetic affine fixture be verified across both OpenFHE interfaces with no trust downgrade? Proposed paid spend cap is zero. Local CPU only, no deployment. Approval, exact hardware and resource ceilings are pending. No application latency SLA has been established.
+
+1. Version the fixture with ID, shape, batch, seed, generator revision, dtype, bounds, row-major input X[B,D], public W[O,D], bias b[O], output Y[B,O] = X Wᵀ + b, packing map, padding rule and SHA-256 of exact serialized bytes. Propose little-endian float64 payloads in [-1,1] with a separate versioned JSON manifest. Use identical bytes across interfaces. Never seed cryptographic randomness.
+2. For G1 scalar scores use O=1, D in 8/32/50/128, signed, zero, cancellation, extrema and bias cases. Check batches 1/32/128/1024 where feasible and record skips. Precompute independent high-precision plaintext sums and cross-check the optimized plaintext oracle. Reject nonfinite values, missing outputs, unintended exposed slots or any error above 1e-5 + 1e-5 × abs(reference) across at least 1,000 predictions. Do not substitute the HEIR first-coordinate check.
+3. Fix hardware, toolchain, threads, key reuse and security profile per comparison. Randomize path order. Use at least three fresh sessions with 30 warm samples each per configuration. Separate build, context, key generation and first request from warm encode, encrypt, evaluate, decrypt and postprocess. Record wall time, throughput, key and ciphertext bytes, peak RSS, query count per key, raw samples, failures and variance. No network inference or production tail claims.
+4. Preserve the upstream harness unmodified. Record exact hashes, commands, flags, environment, estimator assumptions and comparable phase boundaries before any execution using the [experiment template](../templates/experiment.md). Keep unsupported cases visible. No performance ranking until correctness and policy checks pass. Two wrappers share one backend.
+
+**Review outstanding.** Confirm the complete dependency register, custody and parameter checks, exact fixture serialization and oracle, hardware limits, zero-spend proposal and reviewer evidence before approving a run. This draft changes no G1 criteria.

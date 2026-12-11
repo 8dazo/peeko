@@ -1,0 +1,182 @@
+{
+  "reviewed": "2026-12-11",
+  "scope": "G0-07 desk review only. Git object identifiers, not binary hashes, artifact approval or patent clearance. See g0-07-disposition.md.",
+  "sources": [
+    {
+      "repo": "openfheorg/openfhe-development",
+      "version": "1.6.1",
+      "commit": "b59e1f291965f14fbee5172cd83a20f5b856204f",
+      "role": "CKKS native core",
+      "disposition": "conditional",
+      "terms": "BSD-2-Clause",
+      "source": "https://github.com/openfheorg/openfhe-development/blob/b59e1f291965f14fbee5172cd83a20f5b856204f/LICENSE",
+      "license_file_git_blob": "d9c3a09aa13fb1d4b714621736a5b4703e435214"
+    },
+    {
+      "repo": "openfheorg/openfhe-python",
+      "version": "1.6.1.0",
+      "commit": "a016560c6a03e13f09ba59e07cb131597202039a",
+      "role": "Python binding from source",
+      "disposition": "conditional",
+      "terms": "BSD-2-Clause",
+      "source": "https://github.com/openfheorg/openfhe-python/blob/a016560c6a03e13f09ba59e07cb131597202039a/LICENSE",
+      "license_file_git_blob": "908a7d5cb2753378910e7a58ca9d05c733e41606"
+    },
+    {
+      "repo": "openfheorg/cereal",
+      "version": "gitlink",
+      "commit": "984e3f194862b17916536b5fade40cba6e47a6fe",
+      "role": "serialization headers",
+      "disposition": "conditional",
+      "terms": "BSD-3-Clause",
+      "source": "https://github.com/openfheorg/cereal/blob/984e3f194862b17916536b5fade40cba6e47a6fe/LICENSE",
+      "license_file_git_blob": "e3efbec440095e2a566493b3afc1f87a1236fa5e"
+    },
+    {
+      "repo": "pybind/pybind11",
+      "version": "2.13.6",
+      "commit": "a2e59f0e7065404b44dfe92a28aca47ba1378dc4",
+      "role": "binding headers",
+      "disposition": "conditional",
+      "terms": "BSD-3-Clause",
+      "source": "https://github.com/pybind/pybind11/blob/a2e59f0e7065404b44dfe92a28aca47ba1378dc4/LICENSE",
+      "license_file_git_blob": "e466b0dfda14f3a7c8ece512937eb99c8b7b6d68"
+    },
+    {
+      "repo": "numpy/numpy",
+      "version": "2.2.6",
+      "commit": "2b686f659642080e2fc708719385de6e8be0955f",
+      "role": "plaintext baseline and binding",
+      "disposition": "conditional",
+      "terms": "BSD-3-Clause",
+      "source": "https://github.com/numpy/numpy/blob/2b686f659642080e2fc708719385de6e8be0955f/LICENSE.txt",
+      "license_file_git_blob": "6ccec6824b651e67dc921c8a1bdb7e8ea3f0ae74"
+    },
+    {
+      "repo": "python/cpython",
+      "version": "3.12.16",
+      "commit": "2c2462afc5d978d31f3d073001fc202d269917ff",
+      "role": "interpreter and rational oracle",
+      "disposition": "host-tool",
+      "terms": "PSF and historical terms",
+      "source": "https://github.com/python/cpython/blob/2c2462afc5d978d31f3d073001fc202d269917ff/LICENSE",
+      "license_file_git_blob": "f26bcf4d2de6eb136e31006ca3ab447d5e488adf"
+    },
+    {
+      "repo": "Kitware/CMake",
+      "version": "3.31.6",
+      "commit": "859ca5c4d7396a011a462878179bc173e1283731",
+      "role": "configure",
+      "disposition": "host-tool",
+      "terms": "BSD-3-Clause",
+      "source": "https://github.com/Kitware/CMake/blob/859ca5c4d7396a011a462878179bc173e1283731/Copyright.txt",
+      "license_file_git_blob": "2074109b019445458a65e6cd3935aa24a0878c7c"
+    },
+    {
+      "repo": "ninja-build/ninja",
+      "version": "1.12.1",
+      "commit": "2daa09ba270b0a43e1929d29b073348aa985dfaa",
+      "role": "build",
+      "disposition": "host-tool",
+      "terms": "Apache-2.0",
+      "source": "https://github.com/ninja-build/ninja/blob/2daa09ba270b0a43e1929d29b073348aa985dfaa/COPYING",
+      "license_file_git_blob": "131cb1da46d238a296d448fd79acf37160817cf6"
+    },
+    {
+      "repo": "gcc-mirror/gcc",
+      "version": "14.2.0",
+      "commit": "04696df09633baf97cdbbdd6e9929b9d472161d3",
+      "role": "C++ compiler",
+      "disposition": "host-tool",
+      "terms": "GPL-3.0 and component exceptions",
+      "source": "https://github.com/gcc-mirror/gcc/blob/04696df09633baf97cdbbdd6e9929b9d472161d3/COPYING3",
+      "license_file_git_blob": "94a9ed024d3859793618152ea559a168bbcbb5e2"
+    },
+    {
+      "repo": "google/benchmark",
+      "version": "gitlink",
+      "commit": "eddb0241389718a23a42db6af5f0164b6e0139af",
+      "role": "benchmarks off",
+      "disposition": "excluded",
+      "terms": "Apache-2.0",
+      "source": "https://github.com/google/benchmark/blob/eddb0241389718a23a42db6af5f0164b6e0139af/LICENSE",
+      "license_file_git_blob": "d645695673349e3947e8e5ae42332d0ac3164cd7"
+    },
+    {
+      "repo": "google/googletest",
+      "version": "gitlink",
+      "commit": "52eb8108c5bdec04579160ae17225d66034bd723",
+      "role": "upstream tests off",
+      "disposition": "excluded",
+      "terms": "BSD-3-Clause",
+      "source": "https://github.com/google/googletest/blob/52eb8108c5bdec04579160ae17225d66034bd723/LICENSE",
+      "license_file_git_blob": "1941a11f8ce94389160b458927a29ba217542818"
+    },
+    {
+      "repo": "gperftools/gperftools",
+      "version": "gitlink",
+      "commit": "83edb60836d87cf1b406e8846b9059c03031e8f5",
+      "role": "allocator off",
+      "disposition": "excluded",
+      "terms": "BSD-3-Clause",
+      "source": "https://github.com/gperftools/gperftools/blob/83edb60836d87cf1b406e8846b9059c03031e8f5/COPYING",
+      "license_file_git_blob": "e4956cfd9fd57aae1200504f1cbc626fa109abeb"
+    },
+    {
+      "repo": "malb/lattice-estimator",
+      "version": "snapshot",
+      "commit": "67e4e7d7f658b572128c22698a0fb6226e1e8358",
+      "role": "independent assessment only",
+      "disposition": "separate-review",
+      "terms": "LGPL-3.0-or-later per README",
+      "source": "https://github.com/malb/lattice-estimator/blob/67e4e7d7f658b572128c22698a0fb6226e1e8358/README.rst",
+      "license_file_git_blob": "26dffbb37fa545bd00791c24d0753d71c6cbbbf1"
+    },
+    {
+      "repo": "fhe-benchmarking/fetch-by-similarity",
+      "version": "snapshot",
+      "commit": "1c3cbca1c169fb5351adfcd51c74ca93cb0b7ebb",
+      "role": "synthetic reference only",
+      "disposition": "separate-review",
+      "terms": "Apache-2.0",
+      "source": "https://github.com/fhe-benchmarking/fetch-by-similarity/blob/1c3cbca1c169fb5351adfcd51c74ca93cb0b7ebb/LICENSE.md",
+      "license_file_git_blob": "7f35afb6c970af1affe630750568fc05229758a7"
+    },
+    {
+      "repo": "fhe-benchmarking/ml-inference",
+      "version": "snapshot",
+      "commit": "9070ffc43b5e2d2b8b6004edf04231cd1b7854ac",
+      "role": "MNIST",
+      "disposition": "excluded",
+      "terms": "Apache-2.0",
+      "source": "https://github.com/fhe-benchmarking/ml-inference/blob/9070ffc43b5e2d2b8b6004edf04231cd1b7854ac/LICENSE.md",
+      "license_file_git_blob": "f49a4e16e68b128803cc2dcea614603632b04eac"
+    },
+    {
+      "repo": "hebench/frontend",
+      "version": "snapshot",
+      "commit": "653a9952ebdb6f45341e2fa62a913c01966817ef",
+      "role": "methodology",
+      "disposition": "reference-only",
+      "terms": "Apache-2.0",
+      "source": "https://github.com/hebench/frontend/blob/653a9952ebdb6f45341e2fa62a913c01966817ef/LICENSE",
+      "license_file_git_blob": "4a7dc43a903846d442b4dde93fc12c0554837254"
+    }
+  ],
+  "archives": [
+    {
+      "name": "openfhe-1.6.1.0.24.4-py3-none-any.whl",
+      "sha256": "8fcd65a0862d6640a255408b55a0df639790bac2cce2aec5f7df810b53af043a",
+      "metadata": "https://pypi.org/pypi/openfhe/1.6.1.0.24.4/json",
+      "disposition": "excluded",
+      "reason": "Bundled libgomp origin unresolved. Source build proposed instead."
+    },
+    {
+      "name": "numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "fd83c01228a688733f1ded5201c678f0c53ecc1006ffbc404db9f7a899ac6249",
+      "metadata": "https://pypi.org/pypi/numpy/2.2.6/json",
+      "disposition": "conditional",
+      "reason": "Private baseline only on matching host after runtime review. No redistribution."
+    }
+  ]
+}

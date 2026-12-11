@@ -10,15 +10,68 @@ Pico, previously BlindBench. GitHub: https://github.com/8dazo/peeko (repo slug i
 - Both prototype paths use HEStd_128_classic, not quantum-target profile; independent security analysis not done. Different random generators; not a fair speed comparison. HEIR and M3 are not verified.
 - Administrative scripts and tests, repo-local skills, templates, lightweight CI; no new encrypted inference implementation.
 
-## Current gate: G0 HOLD (1/9 verified)
-Desk competitor research verified as a research deliverable only. No actual customer interviews or commitments, license/name clearance or security review; no paid pilots. The G1 historical smoke is In progress, not Verified. All signoffs Pending.
+## Current gate: G0 HOLD (8/9 verified) · local plaintext work only
+[ADR 0003](decisions/0003-public-g0.md) supersedes the historical discovery entries below. Public evidence only. No interviews or outreach. G0-01 through G0-05 cover desk research only. The [review](research/g0-review.md) supports investigating all-output verification for private inputs and public coefficients. It establishes no buyer, commercial demand or implementation advantage. [Security review](research/g0-security-review.md) and [protocol](research/g0-protocol.md) are verified desk deliverables only. The [working name](decisions/0004-working-name-and-dependencies.md) is settled. [G0-07](research/g0-07-us-closure.md) remains blocked on US rights and host dependency evidence. G0-07 is paused by founder direction. The [limited G0-09 decision](research/g0-09-decision.md) is verified under [ADR 0006](decisions/0006-plaintext-g0.md). Full encrypted GO and all gate signoffs remain pending.
+
+## Historical · 2026-12-11 discovery preparation (base d0f4f5a)
+G0-02 is In progress for preparation only. The [interview plan](research/g0-interviews.md) links six builder and six ML project sources, with screening questions and evidence rules for G0-02 through G0-05. Use the [interview template](templates/interview.md) outside Git. No outreach, interviews, workloads, commitments or buyer evidence recorded. No scope change, spend or signoff.
+
+Local checks on Darwin arm64, Python 3.14.7:
+- `python3 tools/check_gates.py` exited 0. G0 1/9, G1–G6 zero verified, all HOLD.
+- `python3 tools/check_gates.py --require G0` exited 1 as expected for HOLD.
+- `python3 -m unittest discover -s tests -v` passed all four tests, no skips.
+- Plain `git diff --check` flagged the checklist's existing CRLF convention on the edited row. Preserve it and check with `git -c core.whitespace=cr-at-eol diff --check`.
+- No encrypted runs or builds attempted during discovery. Historical results unchanged.
+
+## Historical · 2026-12-11 public discovery update (supersedes outreach plan)
+[Founder direction](decisions/0002-public-discovery.md) is public research only. No outreach or interviews. G0-02 is Blocked. G0-03 and G0-05 are In progress with [source notes, alternatives and a quantitative example](research/g0-public-evidence.md). Prioritize teams evaluating encrypted scoring against server-held data. Local-only search is a counterexample. No budget owner, workload commitments or purchasing evidence. All acceptance thresholds and signoffs remain unchanged. Repeated the local checks above after the public review with the same gate and test outcomes, using the CRLF-aware diff check.
+
+## Revised G0 verification · 2026-12-11 · base d0f4f5a
+On Darwin arm64 with Python 3.14.7, `python3 tools/check_gates.py` returned G0 5/9 HOLD, G1–G6 HOLD. `python3 tools/check_gates.py --require G0` exited 1 as expected. `python3 -m unittest discover -s tests -v` passed 4/4, no skips. CRLF-aware diff check passed. Compared CSV against HEAD and checked local links. All 56 IDs retained, later rows and signoffs unchanged. No encrypted tests or builds during G0.
+
+## 2026-12-11 · G0-06 through G0-08 recommendation
+
+**HOLD. Do not start G1.** Public evidence supports a zero-paid-spend synthetic study in principle. G0-07 cannot clear the full dependency chain or name on current evidence. The Python wheel hash matches but the bundled runtime origin remains unresolved. Brevis already uses Pico. Keep the name provisional. The ML harness downloads MNIST. The synthetic similarity reference disables security for toy, requests classic otherwise and writes a secret key to disk. Neither is approved to run. No new implementation, outreach, purchases, encrypted tests or signoffs.
+
+Public checks used GitHub source at linked commits and in-memory PyPI ZIP inspection via Python urllib, hashlib and zipfile. Direct sandbox DNS failed, then the approved public metadata check succeeded. No package installed. On Darwin arm64 with Python 3.14.7, reran the checks listed above. G0 7/9 HOLD, later gates HOLD, strict G0 exit 1, 4/4 administrative tests passed, no skips. Local references and CRLF-aware diff checked.
+
+## 2026-12-11 · G0-07 follow-up (base d0f4f5a)
+
+Founder keeps Pico as a working name only. Location undecided. [ADR 0004](decisions/0004-working-name-and-dependencies.md) and the [source register](research/g0-source-register.json) preserve 16 repository pins, license file identities and two archive hashes. Prefer one source-built OpenFHE shared core for both interfaces, OpenMP off. Exclude the archived OpenFHE wheel. Review the NumPy runtime separately. No code built, installed or distributed. The public patent lead is not a finding of infringement or clearance.
+
+Verification on Darwin arm64, Python 3.14.7. GitHub checks resolved source revisions and read license evidence at each commit. In-memory PyPI ZIP inspection matched the NumPy SHA-256. Checked JSON uniqueness, 40-hex commit and blob fields, source URLs and 64-hex archive hashes. Local links resolved. `python3 tools/check_gates.py` returned G0 7/9 HOLD and all later gates HOLD. `python3 tools/check_gates.py --require G0` returned 1 as expected. `python3 -m unittest discover -s tests -v` passed four tests with no skips. `git -c core.whitespace=cr-at-eol diff --check` passed. No G1 build or cryptographic execution.
+
+## 2026-12-11 · India and US patent comparison
+
+[Public claim and jurisdiction review](research/g0-07-india-us.md) recommends India for the first clearance check. No site chosen and no execution authorized. Five US grants in three families screened. Scaling and decryption claims need closer review. No IN member shown in those family tables. InPASS required CAPTCHA, so the Indian register search is incomplete. Neither research exception is established for Pico. G0-07 remains blocked. No installation, experiment, outreach or signoff. Repeated the preceding Darwin arm64 administrative checks after the comparison. All four tests passed, no skips. G0 7/9 HOLD, strict exit 1 as expected. Local links and CRLF-aware diff passed.
+
+## 2026-12-11 · US selected for first experiment
+
+[ADR 0005](decisions/0005-us-first-experiment.md) supersedes all earlier location assumptions. The [closure record](research/g0-07-us-closure.md) includes seven US grant/application pairs and official confirmation of Indian grant 538161. InPASS CAPTCHA prevented full Indian registry review. Indian work remains separate unless activities cross borders. No encrypted run, paid service, outreach or approval.
+
+Verification on Darwin arm64 with Python 3.14.7. The public journal download completed after sandbox DNS failure and a partial index read. Poppler extraction and page rendering confirmed row 139. Repeated the administrative commands above. Gate checker 7/9 HOLD, strict G0 exit 1 as expected, four tests passed without skips, local references and CRLF-aware diff passed. Later gates and signoffs unchanged.
+
+## 2026-12-11 · G0-07 paused, G0-09 prepared · base d0f4f5a
+
+The founder paused 07 without waiving it. Saved the partial seven-grant status and source screen in the [US record](research/g0-07-us-closure.md#paused-us-review--11-december-2026). USPTO fee access required an account. Host and rights evidence remain incomplete. No further patent or dependency work until resumed.
+
+Cancelled the supplementary PyPI wheel read during connection after the pause. No new ELF results, installs, builds or encrypted runs. On Darwin arm64 with Python 3.14.7, `python3 tools/check_gates.py` returned 7/9 HOLD, strict `--require G0` exited 1 as expected, and `python3 -m unittest discover -s tests -v` passed 4/4 without skips. Local links, 56 checklist rows, unchanged later gates and signoffs, and `git -c core.whitespace=cr-at-eol diff --check` passed.
+
+## 2026-12-11 · Limited implementation decision · base d0f4f5a
+
+Founder directed a G0 revision while keeping 07 paused. ADR 0006 permits original local synthetic plaintext tooling only. G0-09 records this scope. No signoff, patent clearance, dependency change or G1 credit. [Protocol revision 2](research/g0-protocol.md) and [security review](research/g0-security-review.md) now require complete observable REAL output and padding checks. Sanitized imaginary residuals are unavailable. Hidden or complex requirements stay excluded. [Scalar predicate](../tools/accuracy.py) and [tests](../tests/test_accuracy.py) compare binary64 values to exact rational references. No full vector validation or encrypted evidence yet.
+
+Verification on Darwin arm64, Python 3.14.7. `python3 tools/check_gates.py --require-plaintext` returned READY (0). `python3 tools/check_gates.py` returned G0 8/9 HOLD and G1–G6 HOLD. `--require G0` exited 1 as expected. Combining both checks was rejected (2). `python3 -m unittest discover -s tests -v` passed all 11 tests without skips, including four scalar accuracy tests. Local links, 56 IDs, unchanged G1–G6 rows and signoffs, and `git -c core.whitespace=cr-at-eol diff --check` passed. No installs, benchmarks, builds or encrypted tests.
+
+## 2026-12-11 · Plaintext output maps and deterministic fixtures · base d0f4f5a
+
+[Implementation and replay record](research/g0-plaintext-fixtures.md) supersedes the scalar-only status above. [OutputMap](../tools/output_map.py) checks complete ordered synthetic observations, logical references and explicit padding. [Fixture generation](../tools/fixtures.py) covers 1,000 single-row cases and 12 batches. Two independent exports matched across all 5,061 files. The current local copy is under ignored `build/g0-plaintext-v1/`. The record preserves the index digest and cancellation fix.
+
+Darwin arm64, Python 3.14.7. `python3 -m unittest discover -s tests -v` passed 22/22. The archived invalid-input test passed separately. Excluded the archived real CKKS test under ADR 0006. No other skips. Regular checker 8/9 HOLD, scoped READY, strict G0 exit 1 as expected. No roadmap, signoff or rights changes.
 
 ## Next action sequence
-1. Inspect current gate output; read AGENTS.md and founder playbook. Confirm scope and spend cap with founder.
-2. Prepare first customer discovery list and interview questions; use public contacts only, do not send outreach without approval. Record consent/redacted evidence privately. 12 interviews, 3 representative workloads, 2 review commitments, one budget owner.
-3. Compare three alternative customer workflows; pick narrow ICP, buyer and job.
-4. Fill crypto/dependency inventory, name/rights checks, protocol and acceptance thresholds; consult qualified cryptographer before production.
-5. Obtain explicit founder G0 signoff with evidence; only then implement G1 identical fixtures, benchmark harness integration and quantum-profile validation. Use existing artifacts rather than rebuild crypto. Review native Apple Silicon support and Linux CI.
+1. Run the regular checker and `python3 tools/check_gates.py --require-plaintext`. If READY, the next bounded task is to verify saved synthetic bundles independently against trusted expected hashes, rejecting duplicate manifest keys, altered mappings, missing files and modified bytes. Keep it offline and standard-library only.
+2. Keep G0-07 paused until the founder reopens it. Preserve US and India evidence. Require verified 07, a separate written encrypted-study GO, named approval and strict G0 PASS before G1.
 
 ## Copy into a new Codex session
-> Read AGENTS.md, docs/HANDOFF.md, docs/FOUNDER_PLAYBOOK.md and roadmap/README.md. Run the gate checker and tests. Continue Pico from the first HOLD gate. Use repo-local agent skills, do not invent evidence, do not skip gates or expand scope. Propose and execute the smallest authorized task, preserve historical evidence, update handoff and roadmap with honest results.
+> Read AGENTS.md, docs/HANDOFF.md, docs/FOUNDER_PLAYBOOK.md and roadmap/README.md. Run the gate checker and tests. Follow ADR 0006 and check plaintext readiness. Keep G0-07 paused. Work only within the documented G0 plaintext scope. No outreach, interviews or encrypted runs. Preserve research and update the handoff.

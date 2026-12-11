@@ -1,13 +1,13 @@
 id,gate,feature,reuse,own,acceptance,status,evidence
 G0-01,G0,Competitor research,Matrix + primary sources,Compare commercial and OSS overlap,"At least 10 competitors with primary links, limitations and build/reuse decision",Verified,docs/FOUNDER_PLAYBOOK.md
-G0-02,G0,Customer interviews,Interview template,Record problems before pitches,12 actual interviews; 6 FHE/PET builders and 6 ML teams; consented notes,Pending,
-G0-03,G0,Choose first customer,Interview results,"Define ICP, buyer and job",One ICP and budget owner; repeated painful use case evidenced,Pending,
-G0-04,G0,Workload commitments,Public or synthetic models,Collect permissions and shapes,3 representative distinct-team workloads; 2 commitments to report review,Pending,
-G0-05,G0,Alternatives,"HEBench, Lattica, Tinfoil, DIY",Evaluation wish list,3 documented alternatives and why customer chose/rejected them,Pending,
-G0-06,G0,Threat model and crypto inventory,"NSA, HE guidelines",Policy; crypto dependency list,"Threats, trust boundaries, assumed security, signing, TLS, data custody reviewed",Pending,
-G0-07,G0,License/name clearance,"SPDX, exact repo licenses","Dependency register, trademark search",All planned dependencies versions/rights recorded; unresolved IP excluded; name checked,Pending,
-G0-08,G0,Experimental specification,"FHE Benchmarking, MLPerf",Prespecify metrics and acceptance,"Fixture schema, tolerance, protocol, security and spend cap reviewed before running",Pending,
-G0-09,G0,Founder go/no-go,Playbook,"Decision, scope and budget",Written decision based on real evidence; MVP scope approved,Pending,
+G0-02,G0,Public problem evidence,Primary engineering accounts,Group related sources and record limitations,"6 linked primary accounts across 4 independent projects or communities covering builders and applications, dated review and counterexample",Verified,docs/research/g0-review.md
+G0-03,G0,Target user and decision,Public evidence review,"Define role, decision and exclusions","One target role and decision supported by 2 independent sources, disqualifier and falsifiable stop rule",Verified,docs/research/g0-review.md
+G0-04,G0,Public workload descriptions,Public examples and synthetic analogues,"Map shapes, visibility, outputs and rights","3 distinct teams with shape, input and weight visibility, output, fit, rights boundary and synthetic analogue; at least 1 core match",Verified,docs/research/g0-review.md
+G0-05,G0,Alternatives,Public workflow documentation,Compare trust and reuse,"3 documented workflows with task, trust, tradeoffs and reuse decision; include an adequate existing solution",Verified,docs/research/g0-review.md
+G0-06,G0,Threat model and crypto inventory,"NSA, HE guidelines",Policy; crypto dependency list,"Threats, trust boundaries, assumed security, signing, TLS, data custody reviewed",Verified,docs/research/g0-security-review.md
+G0-07,G0,License/name clearance,"SPDX, exact repo licenses","Dependency register, trademark search",All planned dependencies versions/rights recorded; unresolved IP excluded; name checked,Blocked,docs/research/g0-07-us-closure.md
+G0-08,G0,Experimental specification,"FHE Benchmarking, MLPerf",Prespecify metrics and acceptance,"Fixture schema, tolerance, protocol, security and spend cap reviewed before running",Verified,docs/research/g0-protocol.md
+G0-09,G0,Founder plaintext go/no-go,Public evidence and control reviews,Bound G0 plaintext implementation,"Written founder direction and decision on evidence, allowed work, exclusions, budget, risks and stops. Full advancement requires separate encrypted GO and reviewer signoff",Verified,docs/research/g0-09-decision.md
 G1-01,G1,Native FHE smoke,OpenFHE C++ + Python,Runner adapter,Pinned v1.6.1; synthetic 32/50 dot results reproduced on identical fixtures,In progress,experiments/phase-0/results/SUMMARY.md
 G1-02,G1,Fixture and baseline,"NumPy, ORT, pytest",Fixture hashes and test oracle,"8/32/50/128 dims, bias, cancellation, zero and extremes; independent references",Pending,
 G1-03,G1,Correctness,Run existing OpenFHE ops,All-output verifier,1000 synthetic predictions; all within 1e-5 + 1e-5*abs(ref); no padding leaks,Pending,

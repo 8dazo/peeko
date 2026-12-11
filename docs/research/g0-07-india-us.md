@@ -1,0 +1,59 @@
+# G0-07 · India or the United States for the first CKKS experiment?
+
+> Historical review. [ADR 0005](../decisions/0005-us-first-experiment.md) selects the US. See the [current closure record](g0-07-us-closure.md).
+
+11 December 2026 · Public desk review by Codex · **HOLD execution in both countries. Prioritize India for clearance.** This is a research recommendation. The founder has not selected a location. It is neither a legal opinion nor a patent clearance certificate.
+
+India has an express statutory research provision, and the three international patent families screened below show US grants but no Indian member in the public family tables. The US has a narrow experimental-use defense that is a poor fit for startup feasibility work. The Indian register search remains incomplete. These differences justify the order of further review, not a conclusion that an Indian run is lawful.
+
+## What is being evaluated
+
+The [protocol](g0-protocol.md) proposes a private, offline, one-host test with original synthetic inputs, public weights and bias, and no paid infrastructure. The question is whether two interfaces to one OpenFHE core reproduce all scores within fixed error limits. The study would inform a startup's product decision. Record both purposes candidly. No customer service, third-party data, external device exchange, model distribution, cloud execution or sales demo is in scope.
+
+Screen key generation, packing and scaling, encryption, ciphertext-by-plaintext multiplication, rotations and addition, bias, decryption and decoding. The [archived C++](../../experiments/phase-0/native/dot.cpp) and [Python](../../experiments/phase-0/benchmark.py) examples illustrate the simpler dot product. They do not prove what a future binary does. A separate retrieval harness, external replication or a later deployment needs its own analysis. This review covers no past execution.
+
+## Legal differences that affect the decision
+
+| Question | India | United States |
+|---|---|---|
+| Can private use matter? | [Patents Act §48](https://www.ipindia.gov.in/acts/patent-act-1970/section-48) covers making or using a patented product and using a patented process in India, subject to §47 and other provisions. | [35 USC §271(a)](https://uscode.house.gov/us/usc/119-134/t35/s271/) reaches unauthorized making or use in the US during the patent term, even without a sale. |
+| What about experiments? | [§47(3)](https://www.ipindia.gov.in/acts/patent-act-1970/section-47) applies to any person but limits the purpose to “merely of experiment or research”. [§107(2)](https://www.ipindia.gov.in/acts/patent-act-1970/section-107) makes compliance with §47 a defense. The text does not restrict it to universities. | [Madey v. Duke, 307 F.3d 1351, 1361–63 (Fed. Cir. 2002)](https://law.justia.com/cases/federal/appellate-courts/F3/307/1351/521835/) construes the common-law defense very narrowly. Work furthering the organization's ordinary business objectives can fall outside it even at a nonprofit. |
+| Application to Pico | Testing CKKS accuracy and reproducibility directly gives a concrete research rationale. Using the results to choose a product direction introduces a mixed-purpose question. No reviewed authority settles this exact use. Do not presume the defense applies. | The proposed work serves a business feasibility decision. Do not rely on experimental use. The regulatory submission provision in §271(e)(1) supplies no apparent basis for this software benchmark. |
+| What would change the recommendation? | Establish no applicable enforceable Indian claim, permission, or a qualified assessment supporting the precise use under Indian law. | Establish no applicable enforceable US claim or adequate permission for the actual workflow. No reliance on zero cost, privacy or an academic label. |
+
+[Patent rights are territorial](https://www.wipo.int/en/web/patents/faq_patents). A US grant alone does not establish Indian rights. A WO publication is a search route to national filings, not a worldwide grant. Check where each act occurs, including model preparation, remote control, servers, recipients and cross-border supply. Neither an Indian founder nor a machine labeled “local” answers those questions. The [OpenFHE source terms](g0-07-disposition.md) and the decision to avoid bundled binaries do not answer patent coverage.
+
+## Which claims merit review?
+
+The following are technical comparisons against selected independent claims. A field match or a difference in terminology does not determine infringement. Compare every limitation of potentially applicable claims, including apparatus and software claims, as construed in the relevant jurisdiction. Review equivalents, file history, current ownership, corrections and term separately.
+
+| US publication | Claim features to check | Preliminary fit for this experiment |
+|---|---|---|
+| [US11101976B2](https://patents.google.com/patent/US11101976B2/en#claims), claims 1, 6, 11 | Claim 1 relates scaled public-key encryption and the recovered error to a modulus formed from multiple distinct, disjoint scale factors. Claim 6 concerns multiple independently encrypted operands and noise processing. Claim 11 adds a device configured for external transmission. | **Priority review.** Local encryption alone warrants checking claim 1. The use of public weights reduces the fit of claim 6. No planned external transmission does not resolve device capability. |
+| [US11115183B2](https://patents.google.com/patent/US11115183B2/en#claims), claims 1, 6, 11 | Decryption, device and program forms. Check error placement, how the scaled value and error combine, and the relationship between modulus and scale factors. | **Priority review.** Client-local decryption remains in scope. Ordinary approximate output alone does not establish these details. |
+| [US10778409B2](https://patents.google.com/patent/US10778409B2/en#claims), claim 1 | Exchange with another terminal, including receiving an existing ciphertext and returning the computed result, with paired transformations. | Weaker apparent fit for a single process with a private vector and public weights. Revisit if roles split across devices. |
+| [US11115182B2](https://patents.google.com/patent/US11115182B2/en#claims), claims 1 and 5 | Polynomial approximation coupled to a threshold-triggered expansion of plaintext space using a particular quotient-removal function. | **Lower priority than originally assumed.** No such expansion is specified in the shallow affine test. Approximate arithmetic or routine rescaling alone does not show the claimed combination. Check the selected code path before relying on this distinction. |
+| [US12549363B2](https://patents.google.com/patent/US12549363B2/en#claims), claims 1, 7, 12 | Encoding or decoding with a specific half-column matrix derived from a canonical embedding, plus communication-related limitations. | Inspect the actual transform and device configuration. An FFT call alone neither proves nor rules out this matrix relationship. Offline execution alone does not resolve an apparatus claim. |
+
+**Implementation evidence.** Pinned OpenFHE v1.6.1 uses special Fourier transforms and scale operations in [packed encoding](https://github.com/openfheorg/openfhe-development/blob/b59e1f291965f14fbee5172cd83a20f5b856204f/src/pke/lib/encoding/ckkspackedencoding.cpp). Its [parameter precomputation](https://github.com/openfheorg/openfhe-development/blob/b59e1f291965f14fbee5172cd83a20f5b856204f/src/pke/lib/scheme/ckksrns/ckksrns-cryptoparameters.cpp) has multiple scale paths involving modulus primes. The [defaults](https://github.com/openfheorg/openfhe-development/blob/b59e1f291965f14fbee5172cd83a20f5b856204f/src/pke/include/scheme/gen-cryptocontext-params-defaults.h) vary with build configuration. Do not equate a product of RNS primes with the claimed product of scaling factors without a technical and legal mapping. The archived 40-bit scaling setting is insufficient. Use source analysis before authorizing execution.
+
+## Search record and limits
+
+Google Patents country tables, read 11 December 2026. US grant identifiers are grouped by invention to avoid double counting. No IN entry was visible in these tables.
+
+| Family and PCT publication | Entries displayed | US record check |
+|---|---|---|
+| [66819634](https://patents.google.com/patent/US11101976B2/en#family) · [WO2019117694A1](https://patents.google.com/patent/WO2019117694A1/en) | US, EP, JP, CN, SG, WO | US10778409, US11101976 and US11115183 show fourth-year fee events dated 2024-03-15, 2025-02-24 and 2025-03-07 respectively. |
+| [68576779](https://patents.google.com/patent/US11115182B2/en#family) · [WO2020022598A1](https://patents.google.com/patent/WO2020022598A1/en) | US, JP, KR, WO | US11115182 shows a fourth-year fee event dated 2025-03-07. |
+| [78023462](https://patents.google.com/patent/US12549363B2/en#family) · [WO2021206275A1](https://patents.google.com/patent/WO2021206275A1/en) | US, EP, KR, WO | US12549363 grant publication dated 2026-02-10. |
+
+These are secondary index observations. Fee events do not prove current enforceability. Also monitor [US20240039691A1](https://patents.google.com/patent/US20240039691A1/en#claims), a published application concerning scale initialization via a weighted geometric mean. Its index showed pending status. Do not count published application claims as granted claims.
+
+The search combined the three WO identifiers with Indian national-phase terms and searched indexed Indian pages for Crypto Lab, Cheon, CKKS, approximate encryption, scaling, encoding, rotation and inner products. No corresponding Indian grant was confirmed. The [official InPASS portal](https://iprsearch.ipindia.gov.in/PublicSearch/) required CAPTCHA, so no authenticated or completed InPASS result set was obtained. Ordinary web indexing misses filings. National entries may have different numbers, names, translations, divisions or scope. Other patent families may apply. No comprehensive search for key switching, rotations, packing, hardware, unrelated assignees or unpublished filings is claimed. US official file histories and live fee status were not established.
+
+## G0-07 decision checklist
+
+1. **Prefer an India-only review first.** Confirm the physical host and operator, all participating entities and whether any step crosses borders. Record the actual product-evaluation purpose and keep the initial study distinct from remote work. Do not relocate or run anything on this recommendation.
+2. **Close the register gap.** Use [IP India’s search service](https://ipindia.gov.in/pages/patents/learn/public-search/inpass) for published and granted records, linked national phases, priorities and divisionals. Repeat by applicant, inventor and technical terms, including variants of CryptoLab, Seoul National University and other assignees. Save search date, query, result counts, claim versions and renewal status. For a US site, check [USPTO records](https://patentcenter.uspto.gov/) and [maintenance status](https://fees.uspto.gov/MaintenanceFees), including related applications and post-grant changes.
+3. **Record a defensible basis.** For potentially live local rights, obtain a qualified claim-by-claim assessment of the pinned source and intended configuration, and evaluate any permission or exception against the real facts. Record only the decision, date, scope, reviewer and authorized evidence reference here. Keep confidential analysis outside Git. No paid advice or outreach has been authorized.
+4. **Apply the gate.** If rights are supported and the [remaining dependency checks](g0-07-disposition.md) are satisfied, submit G0-07 for verification and G0-09 for founder review. If material uncertainty persists, HOLD. If the required use cannot be authorized within budget, recommend NO-GO for this study. Do not substitute another scheme or lower the security target.
