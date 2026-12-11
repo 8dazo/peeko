@@ -8,6 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from tools import batches
 from tools.check_gates import load, plaintext_ready
 from tools.cli_display import catalogue, summary
 from tools.fixtures import BATCHES, CASES, DIMENSIONS, REVISION, export
@@ -44,11 +45,16 @@ def _read(path, limit, *, workload=False):
 
 
 def _source_digest():
-    sources = ("accuracy", "check_gates", "cli_display", "fixtures", "observations",
+    sources = ("accuracy", "batches", "check_gates", "cli_display", "fixtures", "observations",
                "output_map", "pico", "replay", "report_checks", "run_records",
                "validation_report", "verify_fixtures", "workload")
     return _sha(_encode({name: _sha(Path(__file__).with_name(name + ".py").read_bytes())
                          for name in sources}))
+
+
+def _planned_record(raw, workload, supplied):
+    return {"version": workload.version, "mode": MODE if supplied else "synthetic_plaintext",
+            "workload_sha256": _sha(raw), "plan": workload.plan()}
 
 
 def evaluate(raw: bytes, *, plan_only=False, observation_path=None):
@@ -56,10 +62,9 @@ def evaluate(raw: bytes, *, plan_only=False, observation_path=None):
     if not plaintext_ready(*load()):
         raise PermissionError("Plaintext work is on hold")
     workload = parse_workload(raw)
-    plan = workload.plan()
     supplied = observation_path is not None
-    result = {"version": workload.version, "mode": MODE if supplied else "synthetic_plaintext",
-              "workload_sha256": _sha(raw), "plan": plan}
+    result = _planned_record(raw, workload, supplied)
+    plan = result["plan"]
     if plan["exceeded"]:
         return dict(result, decision="LIMIT_EXCEEDED")
     if not plan.get("scope_allowed", True):
@@ -71,6 +76,12 @@ def evaluate(raw: bytes, *, plan_only=False, observation_path=None):
     if supplied:
         observations = parse_observations(_read(observation_path, MAX_BYTES), workload,
                                           result["workload_sha256"])
+    return _execute(workload, result, observations)
+
+
+def _execute(workload, result, observations):
+    plan = result["plan"]
+    supplied = observations is not None
     single = workload.fixture != "suite"
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp) / "fixtures"
@@ -100,6 +111,29 @@ def evaluate(raw: bytes, *, plan_only=False, observation_path=None):
     return result
 
 
+def _batch(jobs, paths, *, expected_observations=None):
+    if paths is not None and len(paths) != len(jobs):
+        raise ObservationError("Supply one observation file per workload in order.")
+    refusal = batches.preflight(jobs)
+    if refusal:
+        return refusal
+    # Snapshot and validate every input before generating the first fixture.
+    vectors = [None] * len(jobs)
+    digests = []
+    if paths is not None:
+        for i, (raw, spec) in enumerate(jobs):
+            data = _read(paths[i], MAX_BYTES)
+            vectors[i] = parse_observations(data, spec, _sha(raw))
+            digests.append(_sha(data))
+    if expected_observations is not None and digests != expected_observations:
+        raise ObservationError("Supply the original observation files in batch order.")
+    records = []
+    for (raw, spec), vector in zip(jobs, vectors, strict=True):
+        result = _planned_record(raw, spec, vector is not None)
+        records.append(_execute(spec, result, vector))
+    return batches.bundle(jobs, records, digests)
+
+
 class _Once(argparse.Action):
     """Never silently replace a preceding option, including --option=value."""
 
@@ -115,6 +149,26 @@ class _Parser(argparse.ArgumentParser):
 
 
 def _command(args):
+    if args.command in ("verify-bundle", "replay-bundle"):
+        data = _read(args.bundle, batches.MAX_BUNDLE_BYTES)
+        bundle, jobs = batches.verify(data, args.sha256)
+        if args.command == "verify-bundle":
+            source = _source_digest()
+            matches = all(e["record"]["manifest"]["source_sha256"] == source for e in bundle["jobs"])
+            result = {"consistent": True, "decision": bundle["decision"], "source_matches": matches,
+                      "digest_checked": args.sha256 is not None, "counts": bundle["counts"]}
+            return result, bundle["decision"] == "PASS"
+        current = _batch(jobs, args.observations, expected_observations=bundle["observation_sha256"])
+        matched = _encode(current) == data
+        result = {"match": matched, "current_decision": current["decision"]}
+        return result, matched and current["decision"] == "PASS"
+    if args.command == "batch":
+        if len(args.workloads) > batches.MAX_JOBS:
+            raise WorkloadError("Supply at most 16 workloads.")
+        limit = batches.MAX_GROUP_BYTES if len(args.workloads) == 1 else 4096
+        jobs = batches.workloads([_read(path, limit) for path in args.workloads])
+        result = _batch(jobs, args.observations)
+        return result, result["decision"] == "PASS"
     if args.command == "list":
         return catalogue(args.dimension, args.batch, args.case), True
     if args.command == "compare":
@@ -145,6 +199,9 @@ def main(argv=None):
     parser = _Parser(description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest="command", required=True)
     descriptions = {
+        "verify-bundle": "Validate a saved batch without running workloads",
+        "replay-bundle": "Reproduce a verified batch and compare its exact bytes",
+        "batch": "Run an ordered batch of synthetic workloads and emit a JSON bundle",
         "list": "Browse approved synthetic fixtures without generating data",
         "validate": "Check the workload specification without executing",
         "verify": "Check a saved JSON run or observation check against its workload without executing",
@@ -157,9 +214,19 @@ def main(argv=None):
     for command, description in descriptions.items():
         sub = commands.add_parser(command, help=description, allow_abbrev=False)
         sub.add_argument("--format", choices=("json", "text"), action=_Once,
-                         help="Only JSON run output can be replayed")
+                         help="Use default JSON to retain a machine-readable record")
         sub.add_argument("--output", type=Path, action=_Once, help="Publish to a new local file")
-        if command == "compare":
+        if command in ("batch", "verify-bundle", "replay-bundle"):
+            if command != "batch":
+                sub.add_argument("bundle", type=Path)
+                sub.add_argument("--sha256", action=_Once, help="Separately trusted bundle SHA-256")
+            else:
+                sub.add_argument("workloads", nargs="+", type=Path, help="Workload files or one v1 group")
+            if command == "verify-bundle":
+                continue
+            sub.add_argument("--observations", nargs="+", type=Path, action=_Once,
+                             help="One local observation file per workload, in order")
+        elif command == "compare":
             sub.add_argument("before", type=Path)
             sub.add_argument("after", type=Path)
         elif command == "list":

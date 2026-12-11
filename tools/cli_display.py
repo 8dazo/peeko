@@ -17,12 +17,28 @@ def catalogue(dimension=None, batch=None, case=None):
 
 
 def summary(result):
+    if result.get("decision") == "BATCH_REFUSED":
+        lines = ["Batch refused | no execution"]
+        if result["exceeded"]:
+            lines.append("Batch limits exceeded  " + ", ".join(result["exceeded"]))
+        for index, row in enumerate(result["checks"], 1):
+            issues = row["exceeded"] + ([] if row["scope_allowed"] else ["scope"])
+            if issues:
+                lines.append(f"{index}  {row['fixture']}  " + ", ".join(issues))
+        return "\n".join(lines)
+    if "jobs" in result:
+        lines = [f"Batch {result['decision']} | {len(result['jobs'])} workloads"]
+        for index, entry in enumerate(result["jobs"], 1):
+            record = entry["record"]
+            lines.append(f"{index}  {record['plan']['fixture']}  {record['decision']}")
+        return "\n".join(lines)
     if "valid" in result:
         return f"Valid v{result['version']} workload | {result['fixture']} | no execution"
     if "consistent" in result:
         digest = "checked" if result["digest_checked"] else "not supplied"
         source = "matches" if result["source_matches"] else "differs"
-        return (f"Consistent record | decision {result['decision']} | source {source} | "
+        kind = "bundle" if "counts" in result else "record"
+        return (f"Consistent {kind} | decision {result['decision']} | source {source} | "
                 f"external digest {digest}")
     if "comparison" in result:
         changes = result["comparison"]

@@ -8,7 +8,7 @@
 
 ## Phase B expansion · 11 December 2026
 
-[ADR 0007](../decisions/0007-plaintext-foundations.md) adds a local plaintext workload specification, static resource checks, an aggregate policy decision, a reproducibility manifest and a unified CLI for the existing synthetic fixtures. [ADR 0008](../decisions/0008-synthetic-observations.md) permits local synthetic observation files, checking, redacted diagnostics and compatible comparisons. These extend the original allowlist below. All exclusions and full advancement requirements remain in effect.
+[ADR 0007](../decisions/0007-plaintext-foundations.md) adds a local plaintext workload specification, static resource checks, an aggregate policy decision, a reproducibility manifest and a unified CLI for the existing synthetic fixtures. [ADR 0008](../decisions/0008-synthetic-observations.md) permits local synthetic observation files, checking, redacted diagnostics and compatible comparisons. [ADR 0009](../decisions/0009-plaintext-batches.md) adds bounded plaintext batches, local bundles, synthetic CI checks and end-to-end acceptance tests. These extend the original allowlist below. All exclusions and full advancement requirements remain in effect.
 
 ## Permitted work and budget
 

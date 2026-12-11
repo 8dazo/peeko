@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "workloads": [
+    {
+      "version": 1,
+      "operation": "synthetic_affine",
+      "fixture": "d8-b1-signed-00",
+      "policy": {
+        "accuracy": "g0-real-v2",
+        "max_input_bytes": 136,
+        "max_outputs": 1,
+        "max_products": 8
+      }
+    },
+    {
+      "version": 1,
+      "operation": "synthetic_affine",
+      "fixture": "d32-b1-bias-00",
+      "policy": {
+        "accuracy": "g0-real-v2",
+        "max_input_bytes": 520,
+        "max_outputs": 1,
+        "max_products": 32
+      }
+    }
+  ]
+}

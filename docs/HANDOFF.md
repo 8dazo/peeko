@@ -109,8 +109,14 @@ Darwin arm64 and CPython 3.14.7. All 74 repository tests and the separate archiv
 
 Darwin arm64, CPython 3.14.7. All 82 repository tests and archived invalid-input test passed. Real CKKS excluded. Synthetic sum passed 1,012 fixtures and 5,736 logical outputs. Swapped missing IDs were detected at equal counts. Passing and deliberately failing example records verified in ignored `build/phase-c/`. G0 8/9 HOLD, plaintext READY, strict G0 exit 1. No signoff, rights or threshold changes.
 
+## 2026-12-11 · Phase C completion · base 9267ff1
+
+[ADR 0009](decisions/0009-plaintext-batches.md) records the remaining scope before implementation. All eight requested Phase C features are implemented. See [batch format, verification evidence and CI](research/g0-phase-c-batches.md) and [acceptance tests](../tests/test_phase_c_acceptance.py). The default JSON from an executed batch is a self-contained workload and report bundle. Observation replay also requires the original files in order. Retain trusted receipts separately. Prior sources may differ on exact replay.
+
+Darwin arm64, CPython 3.14.7. All 91 repository tests and the separate invalid-input test passed. Real CKKS remained excluded. The local CI example at ignored `build/phase-c-final/pico-batch.json` verified and replayed exactly. Local gate checks returned plaintext READY, strict G0 exit 1 and G0 8/9 HOLD. Hosted status is available in the commit's Repository checks run. No rights, signoff or checklist changes.
+
 ## Next action sequence
-1. Recheck gates. Exercise `python3 -m tools.pico check examples/phase-b/single.json examples/phase-c/passing.json --format text` for local maintenance. Preserve old records and receipts. Batch orchestration, bundles and CI expansion remain proposals outside ADR 0008.
+1. Recheck gates and use `python3 -m tools.pico batch examples/phase-c/workloads.json --format text` for local maintenance. Preserve existing evidence and receipts. Further scope expansion requires a recorded founder decision.
 2. Founder direction is to leave G0-07 indefinitely deferred. Do not schedule or resume rights research unless explicitly reopened. Preserve prior evidence. The hold still prevents encrypted work and later-gate advancement under ADR 0006.
 
 ## Copy into a new Codex session

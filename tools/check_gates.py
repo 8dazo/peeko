@@ -12,6 +12,7 @@ REVIEWS = {"Pending", "Approved", "Rejected"}
 PLAINTEXT_DECISION = "docs/research/g0-09-decision.md"
 PHASE_B_DECISION = "docs/decisions/0007-plaintext-foundations.md"
 PHASE_C_DECISION = "docs/decisions/0008-synthetic-observations.md"
+BATCH_DECISION = "docs/decisions/0009-plaintext-batches.md"
 
 
 def evaluate(rows, signoffs):
@@ -41,7 +42,7 @@ def evaluate(rows, signoffs):
                 approved and isinstance(go, str) and bool(go.strip())
                 and (ROOT / go.strip()).resolve() not in {
                     (ROOT / PLAINTEXT_DECISION).resolve(), (ROOT / PHASE_B_DECISION).resolve(),
-                    (ROOT / PHASE_C_DECISION).resolve(),
+                    (ROOT / PHASE_C_DECISION).resolve(), (ROOT / BATCH_DECISION).resolve(),
                     (ROOT / "docs/decisions/0006-plaintext-g0.md").resolve(),
                 }
             )
@@ -52,7 +53,7 @@ def evaluate(rows, signoffs):
 
 
 def plaintext_ready(rows, signoffs, root=ROOT):
-    """Check only the limited authorization in ADRs 0006 through 0008, never a gate pass."""
+    """Check only the limited authorization in ADRs 0006 through 0009, never a gate pass."""
     evaluate(rows, signoffs)
     root = root.resolve()
     items = {r["id"]: r for r in rows if r["gate"] == "G0"}
@@ -60,6 +61,7 @@ def plaintext_ready(rows, signoffs, root=ROOT):
         signoffs["G0"]["status"] == "Pending"
         and (root / PHASE_B_DECISION).is_file()
         and (root / PHASE_C_DECISION).is_file()
+        and (root / BATCH_DECISION).is_file()
         and items["G0-09"]["evidence"] == PLAINTEXT_DECISION
         and all(
             r["status"] == ("Blocked" if key == "G0-07" else "Verified")

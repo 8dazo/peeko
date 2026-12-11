@@ -9,8 +9,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python tools/check_gates.py
+      - run: python tools/check_gates.py --require-plaintext
+      - name: Check synthetic batch receipts and exact replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/pico-batch.json"
+          receipt=$(python -m tools.pico batch examples/phase-c/workloads.json --output "$bundle")
+          digest=$(python -c 'import json, sys; print(json.load(sys.stdin)["sha256"])' <<< "$receipt")
+          python -m tools.pico verify-bundle "$bundle" --sha256 "$digest" --format text
+          python -m tools.pico replay-bundle "$bundle" --sha256 "$digest" --format text
       - run: python -m unittest discover -s tests -v

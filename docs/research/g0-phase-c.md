@@ -2,6 +2,8 @@
 
 [ADR 0008](../decisions/0008-synthetic-observations.md) authorizes the first four features inside G0. Use a local Python 3.10+ interpreter with the standard library. Keep G0-07 paused. Use only outputs computed locally from Pico's synthetic v1 catalogue. Never supply real data, external models, code, credentials or encrypted outputs. Pico cannot establish the provenance of supplied numbers.
 
+For the remaining four features, see [ordered batches, bundles, CI and acceptance evidence](g0-phase-c-batches.md).
+
 ## Try a passing result and a regression
 
 From the repository root, choose a fresh directory and stop on unexpected exits. Keep receipts separately. The second check and the forward comparison deliberately exit 1.

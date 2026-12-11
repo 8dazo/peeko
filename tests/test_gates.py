@@ -1,7 +1,7 @@
 import copy
 import unittest
 from unittest.mock import patch
-from tools.check_gates import (PHASE_B_DECISION, PHASE_C_DECISION, PLAINTEXT_DECISION,
+from tools.check_gates import (BATCH_DECISION, PHASE_B_DECISION, PHASE_C_DECISION, PLAINTEXT_DECISION,
                                evaluate, load, plaintext_ready)
 
 
@@ -57,9 +57,15 @@ class GateTests(unittest.TestCase):
         with patch("tools.check_gates.PHASE_C_DECISION", "missing-adr.md"):
             self.assertFalse(plaintext_ready(self.rows, self.signoffs))
 
+    def test_plaintext_requires_batch_record(self):
+        self.prepare_plaintext()
+        with patch("tools.check_gates.BATCH_DECISION", "missing-adr.md"):
+            self.assertFalse(plaintext_ready(self.rows, self.signoffs))
+
     def test_full_gate_requires_distinct_go_and_rights(self):
         self.approve("G0")
-        for go in ("", "  ", None, PLAINTEXT_DECISION, PHASE_B_DECISION, PHASE_C_DECISION, "./" + PLAINTEXT_DECISION):
+        for go in ("", "  ", None, PLAINTEXT_DECISION, PHASE_B_DECISION, PHASE_C_DECISION,
+                   BATCH_DECISION, "./" + PLAINTEXT_DECISION):
             self.signoffs["G0"]["encrypted_go"] = go
             self.assertEqual(evaluate(self.rows, self.signoffs)["G0"]["decision"], "HOLD")
         self.approve("G0")
