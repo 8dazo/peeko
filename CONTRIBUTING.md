@@ -1,0 +1,2 @@
+# Contributing
+Read AGENTS.md, roadmap/README.md and SECURITY.md. Work on one current-gate criterion per change. Describe actual evidence and test commands; distinguish observed failures from skipped checks. Submit minimal drafts, preserve historical raw results, and keep sensitive evidence private. Do not commit keys, dependency builds, caches or large binaries. Follow dependency license review. No new feature work or deployment until the preceding gate is approved. For security issues use the private channel in SECURITY.md.

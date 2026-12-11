@@ -1,0 +1,7 @@
+test_invalid_input (test_benchmark.TestBenchmark.test_invalid_input) ... ok
+test_real_ckks_non_power_of_two (test_benchmark.TestBenchmark.test_real_ckks_non_power_of_two) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.215s
+
+OK

@@ -1,0 +1,17 @@
+Linux [hostname redacted] 6.18.64 #1 SMP Fri Nov 20 00:21:14 UTC 2026 x86_64 GNU/Linux
+Python 3.12.16
+g++ (Debian 14.2.0-19) 14.2.0
+model name	: AMD EPYC 9V74 80-Core Processor
+9
+b59e1f291965f14fbee5172cd83a20f5b856204f
+ 984e3f194862b17916536b5fade40cba6e47a6fe third-party/cereal (heads/main)
+ eddb0241389718a23a42db6af5f0164b6e0139af third-party/google-benchmark (eddb024)
+ 52eb8108c5bdec04579160ae17225d66034bd723 third-party/google-test (52eb810)
+ 83edb60836d87cf1b406e8846b9059c03031e8f5 third-party/gperftools (83edb60)
+BUILD_BENCHMARKS:BOOL=OFF
+BUILD_EXAMPLES:BOOL=OFF
+BUILD_UNITTESTS:BOOL=OFF
+CMAKE_BUILD_TYPE:STRING=Release
+WITH_NATIVEOPT:BOOL=OFF
+WITH_NUMA_INTERLEAVE:BOOL=OFF
+WITH_OPENMP:BOOL=OFF

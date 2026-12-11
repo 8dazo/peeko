@@ -1,0 +1,2 @@
+# Linux x86_64, Python 3.12; package built for Ubuntu 24.04
+openfhe==1.6.1.0.24.4
