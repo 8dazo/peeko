@@ -7,6 +7,7 @@
 ## Start here
 - [AGENTS.md](AGENTS.md): instructions for every coding agent.
 - [Plaintext fixtures and output validation](docs/research/g0-plaintext-fixtures.md) covers local generation, [independent integrity checks](docs/research/g0-plaintext-fixtures.md#verify-a-saved-export), replay and test evidence.
+- [Plaintext validation report](docs/research/g0-validation-report.md) summarizes correctness, coverage and failed synthetic fixture IDs.
 - [Handoff](docs/HANDOFF.md): exact current state and next tasks.
 - [Founder playbook](docs/FOUNDER_PLAYBOOK.md): competition, reuse, security, business model and gates.
 - [Roadmap](roadmap/README.md): 56 mandatory criteria; CSV is authoritative.

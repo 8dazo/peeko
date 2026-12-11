@@ -75,8 +75,14 @@ Darwin arm64, Python 3.14.7. `python3 -m unittest discover -s tests -v` passed 2
 
 Darwin arm64, Python 3.14.7. `python3 -m tools.verify_fixtures build/g0-plaintext-v1` verified all 1,012 fixtures. A single export also passed. `python3 -m unittest discover -s tests -v` passed 30/30 including eight integrity tests. The archived invalid-input test passed separately. Only the real CKKS test was excluded under ADR 0006. G0 remains 8/9 HOLD, strict G0 exit 1, plaintext READY. No encrypted work.
 
+## 2026-12-11 · Plaintext validation report · base 608d2bd
+
+[Usage, privacy limits and evidence](research/g0-validation-report.md). The reporter consumes the verifier's checked bytes, compares local synthetic float scores with exact references and uses the existing output map. Two runs of `python3 -m tools.validation_report build/g0-plaintext-v1` produced identical JSON. All 1,012 fixtures passed, covering 5,736 outputs with zero missing or failed fixtures. Only aggregate counts and failed IDs are reported. The ignored local copy is `build/g0-validation-report.json`.
+
+Darwin arm64, Python 3.14.7. Eight focused report tests passed. `python3 -m unittest discover -s tests` passed 38/38 plus the separate archived invalid-input test. The real CKKS test was excluded under ADR 0006. Gate checks returned READY for plaintext, G0 8/9 HOLD and strict G0 exit 1. No gate, rights or signoff changes.
+
 ## Next action sequence
-1. Run both the regular and plaintext readiness checks. For saved fixtures, verify the bundle before reuse. A possible next G0 task is a local aggregate validation summary for synthetic plaintext outputs, retaining only counts and failing fixture IDs. Do not add a backend or collect timing data.
+1. Run both gate checks before further scoped work. The current synthetic plaintext report is complete. Reuse it for regression checks. Keep reports local and stop before any integration, new dependency or benchmark.
 2. Keep G0-07 paused until the founder reopens it. Preserve US and India evidence. Require verified 07, a separate written encrypted-study GO, named approval and strict G0 PASS before G1.
 
 ## Copy into a new Codex session

@@ -98,10 +98,11 @@ def _verify_fixture(folder, digest, d, batch, case, index):
     if manifest != canonical:
         raise ValueError("Noncanonical manifest, invalid layout or payload mismatch")
     _check_scores(files, d, batch)
+    return files
 
 
-def verify(directory: Path, *, single_index_sha256: str | None = None) -> int:
-    """Return the verified fixture count or raise ValueError/OSError on failure."""
+def verified_fixtures(directory: Path, *, single_index_sha256: str | None = None):
+    """Yield checked metadata and payloads in memory. Exhaust before publishing any result."""
     _directory(directory)
     single = single_index_sha256 is not None
     trusted = single_index_sha256 if single else SUITE_SHA256
@@ -125,10 +126,16 @@ def verify(directory: Path, *, single_index_sha256: str | None = None) -> int:
     _members(directory, set(entries) | {"SHA256SUMS"})
     for name, entry in entries.items():
         try:
-            _verify_fixture(directory / name, *entry)
+            files = _verify_fixture(directory / name, *entry)
         except ValueError as exc:
             raise ValueError(f"{name}: {exc}") from exc
-    return len(entries)
+        _, d, batch, case, _ = entry
+        yield name, d, batch, case, files
+
+
+def verify(directory: Path, *, single_index_sha256: str | None = None) -> int:
+    """Return the verified fixture count or raise ValueError/OSError on failure."""
+    return sum(1 for _ in verified_fixtures(directory, single_index_sha256=single_index_sha256))
 
 
 def main():
