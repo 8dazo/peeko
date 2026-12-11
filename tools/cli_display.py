@@ -1,0 +1,56 @@
+"""Text views for trusted, aggregate CLI output."""
+
+from tools.fixtures import suite
+from tools.workload import input_bytes
+
+
+def catalogue(dimension=None, batch=None, case=None):
+    rows = [
+        {"fixture": s.fixture_id, "dimension": s.dimension, "batch": s.batch,
+         "case": s.case, "input_bytes": input_bytes(s), "products": s.dimension * s.batch}
+        for s in suite()
+        if (dimension is None or s.dimension == dimension)
+        and (batch is None or s.batch == batch)
+        and (case is None or s.case == case)
+    ]
+    return {"version": 1, "mode": "synthetic_plaintext", "total": len(rows), "fixtures": rows}
+
+
+def summary(result):
+    if "match" in result:
+        status = "MATCH" if result["match"] else "MISMATCH"
+        lines = [f"Replay {status} | current decision {result['current_decision']}"]
+        if "differences" in result:
+            lines.append("Differences  " + ", ".join(result["differences"]))
+        return "\n".join(lines)
+    if "fixtures" in result:
+        lines = [f"Synthetic plaintext | {result['total']:,} fixtures",
+                 f"{'Fixture':<30} {'D':>4} {'Batch':>6} {'Input bytes':>13} {'Products':>10}"]
+        for row in result["fixtures"]:
+            lines.append(f"{row['fixture']:<30} {row['dimension']:>4} {row['batch']:>6} "
+                         f"{row['input_bytes']:>13,} {row['products']:>10,}")
+        return "\n".join(lines)
+
+    plan = result["plan"]
+    count = plan["fixture_count"]
+    noun = "fixture" if count == 1 else "fixtures"
+    lines = [f"Synthetic plaintext | {plan['fixture']} | {result['decision']}",
+             f"{count:,} {noun} | accuracy {plan['accuracy']}"]
+    if plan.get("require_suite"):
+        lines.append("Full suite required  " + ("met" if plan["scope_allowed"] else "NOT MET"))
+    lines.append(f"{'Static resource':<20} {'Required':>12} {'Limit':>12}")
+    for metric, required in plan["required"].items():
+        flag = "  EXCEEDED" if metric in plan["exceeded"] else ""
+        lines.append(f"{metric.replace('_', ' '):<20} {required:>12,} {plan['limits'][metric]:>12,}{flag}")
+    if "report" in result:
+        report = result["report"]
+        counts = report["fixtures"]
+        outputs = report["outputs"]
+        lines.append(f"Fixtures  {counts['passed']:,} passed, {counts['failed']:,} failed, "
+                     f"{counts['missing']:,} missing")
+        lines.append(f"Outputs in passing fixtures  {outputs['in_passing_fixtures']:,}/{outputs['expected']:,}")
+        if report["failed_fixture_ids"]:
+            lines.append("Failed IDs  " + ", ".join(report["failed_fixture_ids"]))
+    else:
+        lines.append("No fixtures executed.")
+    return "\n".join(lines)

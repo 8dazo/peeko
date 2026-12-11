@@ -91,8 +91,14 @@ Darwin arm64, Python 3.14.7. Eight focused report tests passed. `python3 -m unit
 
 On Darwin arm64 and Python 3.14.7, 59 repository tests and the isolated archived invalid-input test passed. Excluded only the archived real CKKS test. Both example records replayed exactly, and the full suite matched the Phase A report across 1,012 fixtures and 5,736 logical outputs. The plaintext check returned READY. G0 remains 8/9 HOLD, strict exit 1. No checklist or signoff changes.
 
+## 2026-12-11 · Phase B CLI and policy update · base d9805b3
+
+[Current guide and evidence](research/g0-phase-b.md) cover filtered catalogue discovery, text summaries, fixed replay mismatch categories and strict v2 limits. JSON stays the default. The [v2 example](../examples/phase-b/suite-v2.json) requires the full suite. No dependency, threshold, gate or signoff changes.
+
+Darwin arm64 and Python 3.14.7. All 67 repository tests and the separate archived invalid-input test passed. Only the archived CKKS run was excluded. The v2 suite passed all 1,012 fixtures and 5,736 outputs, matched its own replay exactly and retained the Phase A report. Old single-run JSON showed only a source mismatch. Local record at `build/phase-b-suite-v2.json`. Plaintext READY, G0 8/9 HOLD, strict exit 1.
+
 ## Next action sequence
-1. Run the regular gate checker and `--require-plaintext`. For a next scoped improvement, distinguish source, environment, specification and report changes in replay diagnostics using fixed categories only. Keep exact matching and redaction intact. No new workload family, dependency or backend is approved.
+1. Check the regular and plaintext gates. Use `python3 -m tools.pico list --batch 32 --format text` and the Phase B guide. All four requested extensions are implemented. Preserve v1 compatibility, strict byte replay and local-only reporting in follow-up work.
 2. Founder direction is to leave G0-07 indefinitely deferred. Do not schedule or resume rights research unless explicitly reopened. Preserve prior evidence. The hold still prevents encrypted work and later-gate advancement under ADR 0006.
 
 ## Copy into a new Codex session
