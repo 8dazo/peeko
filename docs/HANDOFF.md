@@ -69,8 +69,14 @@ Verification on Darwin arm64, Python 3.14.7. `python3 tools/check_gates.py --req
 
 Darwin arm64, Python 3.14.7. `python3 -m unittest discover -s tests -v` passed 22/22. The archived invalid-input test passed separately. Excluded the archived real CKKS test under ADR 0006. No other skips. Regular checker 8/9 HOLD, scoped READY, strict G0 exit 1 as expected. No roadmap, signoff or rights changes.
 
+## 2026-12-11 · Independent saved fixture verification · base a73d521
+
+[Verifier and replay instructions](research/g0-plaintext-fixtures.md#verify-a-saved-export) cover the pinned suite and trusted single-export index digests. The validator checks canonical metadata, payload hashes, layout and recomputed exact reference bytes without calling the generator. No change to the v1 generator, roadmap or signoffs.
+
+Darwin arm64, Python 3.14.7. `python3 -m tools.verify_fixtures build/g0-plaintext-v1` verified all 1,012 fixtures. A single export also passed. `python3 -m unittest discover -s tests -v` passed 30/30 including eight integrity tests. The archived invalid-input test passed separately. Only the real CKKS test was excluded under ADR 0006. G0 remains 8/9 HOLD, strict G0 exit 1, plaintext READY. No encrypted work.
+
 ## Next action sequence
-1. Run the regular checker and `python3 tools/check_gates.py --require-plaintext`. If READY, the next bounded task is to verify saved synthetic bundles independently against trusted expected hashes, rejecting duplicate manifest keys, altered mappings, missing files and modified bytes. Keep it offline and standard-library only.
+1. Run both the regular and plaintext readiness checks. For saved fixtures, verify the bundle before reuse. A possible next G0 task is a local aggregate validation summary for synthetic plaintext outputs, retaining only counts and failing fixture IDs. Do not add a backend or collect timing data.
 2. Keep G0-07 paused until the founder reopens it. Preserve US and India evidence. Require verified 07, a separate written encrypted-study GO, named approval and strict G0 PASS before G1.
 
 ## Copy into a new Codex session
