@@ -81,9 +81,13 @@ Darwin arm64, Python 3.14.7. `python3 -m tools.verify_fixtures build/g0-plaintex
 
 Darwin arm64, Python 3.14.7. Eight focused report tests passed. `python3 -m unittest discover -s tests` passed 38/38 plus the separate archived invalid-input test. The real CKKS test was excluded under ADR 0006. Gate checks returned READY for plaintext, G0 8/9 HOLD and strict G0 exit 1. No gate, rights or signoff changes.
 
+## 2026-12-11 · Phase A complete · base 8563233
+
+[Phase A record](research/g0-phase-a.md) documents all six plaintext reliability tasks. Prefer observation_records for duplicate detection. Use report checks before comparing compatible full suites. On Darwin arm64 with Python 3.14.7, 50 repository tests and the archived invalid-input test passed. Only the real CKKS test was excluded. The saved suite report remained byte-identical across 1,012 fixtures and 5,736 outputs. The injected missing record and padding error were detected. No raw report data committed. Scoped READY, strict G0 HOLD at 8/9.
+
 ## Next action sequence
-1. Run both gate checks before further scoped work. The current synthetic plaintext report is complete. Reuse it for regression checks. Keep reports local and stop before any integration, new dependency or benchmark.
-2. Keep G0-07 paused until the founder reopens it. Preserve US and India evidence. Require verified 07, a separate written encrypted-study GO, named approval and strict G0 PASS before G1.
+1. Run both gate checks. Phase A is complete. Reuse the plaintext tools for local regression checks. No other G0 acceptance item is pending within the current plaintext scope. Review any proposed scope expansion before implementation.
+2. Founder direction is to leave G0-07 indefinitely deferred. Do not schedule or resume rights research unless explicitly reopened. Preserve prior evidence. The hold still prevents encrypted work and later-gate advancement under ADR 0006.
 
 ## Copy into a new Codex session
 > Read AGENTS.md, docs/HANDOFF.md, docs/FOUNDER_PLAYBOOK.md and roadmap/README.md. Run the gate checker and tests. Follow ADR 0006 and check plaintext readiness. Keep G0-07 paused. Work only within the documented G0 plaintext scope. No outreach, interviews or encrypted runs. Preserve research and update the handoff.

@@ -25,6 +25,19 @@ class OutputMap:
         if len(set(slots)) != self.slot_count:
             raise ValueError("Duplicate or overlapping slots")
 
+    @classmethod
+    def synthetic(cls, rows: int, layout: str = "trailing"):
+        """Local test layouts only. Saved v1 exports always use trailing padding."""
+        if type(rows) is not int or not 1 <= rows <= 1024:
+            raise ValueError("Invalid synthetic row count")
+        if layout == "trailing":
+            return cls(rows + 1, tuple(range(rows)), (rows,))
+        if layout == "interleaved":
+            return cls(2 * rows, tuple(range(0, 2 * rows, 2)), tuple(range(1, 2 * rows, 2)))
+        if layout == "reversed":
+            return cls(rows + 1, tuple(range(rows, 0, -1)), (0,))
+        raise ValueError("Unknown synthetic layout")
+
     def validate(self, observations: list[tuple[int, float]], references: tuple[Fraction, ...]) -> None:
         """Raise on the first malformed entry or inaccurate value. Never echo values."""
         if type(observations) is not list or type(references) is not tuple:

@@ -44,7 +44,7 @@ class Spec:
     @property
     def layout(self):
         # One explicit trailing zero for a plaintext padding check.
-        return OutputMap(self.batch + 1, tuple(range(self.batch)), (self.batch,))
+        return OutputMap.synthetic(self.batch)
 
 
 def suite():

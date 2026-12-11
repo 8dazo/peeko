@@ -15,6 +15,25 @@ class OutputMapTests(unittest.TestCase):
         self.layout.validate(self.values, self.refs)
         OutputMap(1, (0,), ()).validate([(0, 1.0)], (Fraction(1),))
 
+    def test_synthetic_layouts_and_padding(self):
+        refs = (Fraction(1), Fraction(-1), Fraction(1, 2))
+        for kind, values, padding in [
+            ("trailing", [1.0, -1.0, 0.5, 0.0], 3),
+            ("interleaved", [1.0, 0.0, -1.0, 0.0, 0.5, 0.0], 3),
+            ("reversed", [0.0, 0.5, -1.0, 1.0], 0),
+        ]:
+            layout = OutputMap.synthetic(3, kind)
+            layout.validate(list(enumerate(values)), refs)
+            with self.assertRaises(ValueError):
+                layout.validate(list(enumerate(values)), refs[::-1])
+            values[padding] = 0.25
+            with self.assertRaises(ValueError):
+                layout.validate(list(enumerate(values)), refs)
+        self.assertEqual(OutputMap.synthetic(1024, "interleaved").slot_count, 2048)
+        for rows, kind in [(True, "trailing"), (0, "reversed"), (1025, "trailing"), (1, "unknown")]:
+            with self.assertRaises(ValueError):
+                OutputMap.synthetic(rows, kind)
+
     def test_invalid_partition(self):
         for args in [(0, (), ()), (1, (), (0,)), (True, (0,), ()), (2, (0,), ()),
                      (2, (0, 0), ()), (3, (0,), (1, 1)), (2, (0,), (0,)),
