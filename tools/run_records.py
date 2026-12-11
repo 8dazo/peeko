@@ -5,6 +5,7 @@ import json
 import re
 
 from tools.fixtures import REVISION
+from tools.observations import MISSING, MODE, validate_diagnostics
 from tools.report_checks import compare_reports, validate_report
 from tools.verify_fixtures import SUITE_SHA256
 from tools.workload import parse_workload, strict_json
@@ -28,15 +29,18 @@ def check_record(raw, *, workload=None, expected_sha256=None):
     if expected_sha256 is not None:
         _check(sha(raw) == expected_sha256)
     record = strict_json(raw)
-    _check(type(record) is dict and record.keys() == {
-        "version", "mode", "workload_sha256", "plan", "manifest", "report", "decision"
-    })
-    _check(record["mode"] == "synthetic_plaintext" and encode(record) == raw)
+    _check(type(record) is dict and encode(record) == raw)
+    _check(record.get("mode") in ("synthetic_plaintext", MODE))
+    supplied = record["mode"] == MODE
+    fields = {"version", "mode", "workload_sha256", "plan", "manifest", "report", "decision"}
+    manifest_fields = {"generator", "index_sha256", "report_sha256", "source_sha256",
+                       "python", "implementation", "os", "arch"}
+    if supplied:
+        fields.add("diagnostics")
+        manifest_fields.add("diagnostics_sha256")
+    _check(record.keys() == fields)
     manifest = record["manifest"]
-    _check(type(manifest) is dict and manifest.keys() == {
-        "generator", "index_sha256", "report_sha256", "source_sha256",
-        "python", "implementation", "os", "arch",
-    })
+    _check(type(manifest) is dict and manifest.keys() == manifest_fields)
     _check(manifest["generator"] == REVISION)
     for digest in (record["workload_sha256"], manifest["index_sha256"],
                    manifest["report_sha256"], manifest["source_sha256"]):
@@ -69,18 +73,49 @@ def check_record(raw, *, workload=None, expected_sha256=None):
     report = record["report"]
     _check(sha(encode(report)) == manifest["report_sha256"])
     validate_report(report, single_fixture_id=spec.fixture if single else None)
-    _check(report["source"] == "local_fsum" and report["status"] == record["decision"])
-    _check(record["decision"] in ("PASS", "FAIL"))
+    _check(report["status"] == record["decision"])
+    if supplied:
+        _check(report["source"] == "supplied_plaintext")
+        _check(sha(encode(record["diagnostics"])) == manifest["diagnostics_sha256"])
+        validate_diagnostics(spec, record["diagnostics"], report)
+    else:
+        _check(report["source"] == "local_fsum" and record["decision"] in ("PASS", "FAIL"))
     return record
 
 
+def _observation_changes(a, b):
+    fixture = a["plan"]["fixture"]
+    changes = compare_reports(a["report"], b["report"],
+                              single_fixture_id=None if fixture == "suite" else fixture)
+    old, new = a["diagnostics"], b["diagnostics"]
+    missing_before = {k for k, v in old.items() if v == MISSING}
+    missing_after = {k for k, v in new.items() if v == MISSING}
+    lost = missing_after - missing_before
+    # An identity swap inside one coverage group is invisible in aggregate counts.
+    changes.update(
+        coverage_loss=bool(lost),
+        regression=bool(lost or changes["new_failed_fixture_ids"]),
+        new_missing_fixture_ids=sorted(lost),
+        recovered_fixture_ids=sorted(old.keys() - new.keys()),
+        changed_diagnostics={k: [old[k], new[k]] for k in sorted(old.keys() & new.keys())
+                             if old[k] != new[k]},
+    )
+    return changes
+
+
 def compare_saved(before, after):
-    """Accept two full-suite reports or two records with the same declared policy."""
+    """Accept matching observation checks or the original Phase B suite pairs."""
     left, right = strict_json(before), strict_json(after)
     _check(type(left) is dict and type(right) is dict)
+    changes = None
     if "manifest" in left or "manifest" in right:
         a, b = check_record(before), check_record(after)
-        _check(encode(a["plan"]) == encode(b["plan"]))
+        _check(a["mode"] == b["mode"] and encode(a["plan"]) == encode(b["plan"]))
         left, right = a["report"], b["report"]
-    changes = compare_reports(left, right)
+        if a["mode"] == MODE:
+            _check(a["workload_sha256"] == b["workload_sha256"])
+            _check(a["manifest"]["index_sha256"] == b["manifest"]["index_sha256"])
+            changes = _observation_changes(a, b)
+    if changes is None:
+        changes = compare_reports(left, right)
     return {"comparison": changes, "before_status": left["status"], "after_status": right["status"]}

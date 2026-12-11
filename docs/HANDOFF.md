@@ -103,8 +103,14 @@ All six requested tasks are complete. The [guide and evidence](research/g0-phase
 
 Darwin arm64 and CPython 3.14.7. All 74 repository tests and the separate archived invalid-input test passed. The real CKKS test remained excluded. The local v2 run at `build/phase-b-reliability.json` verified against its receipt, replayed exactly and matched the prior aggregate report across 1,012 fixtures and 5,736 outputs. Plaintext READY, G0 8/9 HOLD, strict exit 1. No gate or signoff changes.
 
+## 2026-12-11 · Phase C synthetic observations · base 0001366
+
+[ADR 0008](decisions/0008-synthetic-observations.md) records founder scope before implementation. The first four features are complete. See [format, examples, CLI and evidence](research/g0-phase-c.md), [observation checks](../tools/observations.py) and [regression tests](../tests/test_phase_c.py). Use `check`, then `verify` with an independently retained receipt and `compare` on two compatible complete records. Keep observations local. To reproduce supplied results repeat `check` with the original observations. Exact Phase B replay of historical runs can report a source change.
+
+Darwin arm64, CPython 3.14.7. All 82 repository tests and archived invalid-input test passed. Real CKKS excluded. Synthetic sum passed 1,012 fixtures and 5,736 logical outputs. Swapped missing IDs were detected at equal counts. Passing and deliberately failing example records verified in ignored `build/phase-c/`. G0 8/9 HOLD, plaintext READY, strict G0 exit 1. No signoff, rights or threshold changes.
+
 ## Next action sequence
-1. Recheck gates and use the [Phase B guide](research/g0-phase-b.md) for local plaintext work. Preserve historical files and use fresh output names. No further scope expansion is authorized by this reliability update.
+1. Recheck gates. Exercise `python3 -m tools.pico check examples/phase-b/single.json examples/phase-c/passing.json --format text` for local maintenance. Preserve old records and receipts. Batch orchestration, bundles and CI expansion remain proposals outside ADR 0008.
 2. Founder direction is to leave G0-07 indefinitely deferred. Do not schedule or resume rights research unless explicitly reopened. Preserve prior evidence. The hold still prevents encrypted work and later-gate advancement under ADR 0006.
 
 ## Copy into a new Codex session

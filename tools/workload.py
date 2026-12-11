@@ -26,9 +26,9 @@ def _reject_number(value):
     raise WorkloadError("Use integer numbers only.")
 
 
-def strict_json(raw):
+def strict_json(raw, *, allow_floats=False):
     return json.loads(raw.decode("utf-8"), object_pairs_hook=_unique,
-                      parse_float=_reject_number, parse_constant=_reject_number)
+                      parse_float=float if allow_floats else _reject_number, parse_constant=_reject_number)
 
 
 def input_bytes(spec):

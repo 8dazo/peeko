@@ -95,10 +95,10 @@ def validate_report(report, *, single_fixture_id=None):
     _require(outputs["in_passing_fixtures"] == sum(int(k) * c["passed"] for k, c in batches.items()))
 
 
-def compare_reports(before, after):
-    """Compare full v1 suites only. A disappeared failure may now be missing."""
-    validate_report(before)
-    validate_report(after)
+def compare_reports(before, after, *, single_fixture_id=None):
+    """Single comparisons need a common validated fixture ID. A disappeared failure may now be missing."""
+    validate_report(before, single_fixture_id=single_fixture_id)
+    validate_report(after, single_fixture_id=single_fixture_id)
     if before["source"] != after["source"]:
         raise ValueError("Incompatible plaintext sources")
     old, new = (set(r["failed_fixture_ids"]) for r in (before, after))

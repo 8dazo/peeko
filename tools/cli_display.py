@@ -27,16 +27,21 @@ def summary(result):
     if "comparison" in result:
         changes = result["comparison"]
         delta = changes["fixture_deltas"]
-        lines = [f"Suite {result['before_status']} -> {result['after_status']}",
+        scope = "Observation check" if "new_missing_fixture_ids" in changes else "Suite"
+        lines = [f"{scope} {result['before_status']} -> {result['after_status']}",
                  "Regression  " + ("yes" if changes["regression"] else "no"),
                  "Coverage loss  " + ("yes" if changes["coverage_loss"] else "no"),
                  f"Fixture changes  {delta['passed']:+} passed, {delta['failed']:+} failed, "
                  f"{delta['missing']:+} missing",
                  f"Change in passing outputs  {changes['passing_output_delta']:+}"]
         for key, label in (("new_failed_fixture_ids", "New failures"),
-                           ("no_longer_failed_fixture_ids", "No longer listed as failed")):
-            if changes[key]:
+                           ("no_longer_failed_fixture_ids", "No longer listed as failed"),
+                           ("new_missing_fixture_ids", "Newly missing"),
+                           ("recovered_fixture_ids", "Now passing")):
+            if changes.get(key):
                 lines.append(label + "  " + ", ".join(changes[key]))
+        for name, (old, new) in changes.get("changed_diagnostics", {}).items():
+            lines.append(f"{name}  {old} -> {new}")
         return "\n".join(lines)
     if "match" in result:
         status = "MATCH" if result["match"] else "MISMATCH"
@@ -70,7 +75,10 @@ def summary(result):
         lines.append(f"Fixtures  {counts['passed']:,} passed, {counts['failed']:,} failed, "
                      f"{counts['missing']:,} missing")
         lines.append(f"Outputs in passing fixtures  {outputs['in_passing_fixtures']:,}/{outputs['expected']:,}")
-        if report["failed_fixture_ids"]:
+        if "diagnostics" in result:
+            lines.append("Source  supplied synthetic observations")
+            lines.extend(f"{name}  {reason}" for name, reason in sorted(result["diagnostics"].items()))
+        elif report["failed_fixture_ids"]:
             lines.append("Failed IDs  " + ", ".join(report["failed_fixture_ids"]))
     else:
         lines.append("No fixtures executed.")

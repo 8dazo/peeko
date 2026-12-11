@@ -2,6 +2,8 @@
 
 11 December 2026 · Base b85215f · [ADR 0007](../decisions/0007-plaintext-foundations.md). The first implementation connects a strict workload specification, resource limits, accuracy checks, an aggregate JSON decision and exact replay. G0-07 remains deferred. This is a G0 plaintext development tool. It grants no G1 or G2 credit.
 
+For supplied synthetic results, see the [Phase C observation guide](g0-phase-c.md). Its check records have separate comparison rules.
+
 ## Quick start
 
 Use Python 3.10+ in the repository root. Keep run records local. Choose a fresh output filename for each run. Stop if a command fails so you do not accidentally inspect a previous run.

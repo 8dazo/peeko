@@ -8,11 +8,11 @@
 
 ## Phase B expansion · 11 December 2026
 
-[ADR 0007](../decisions/0007-plaintext-foundations.md) adds a local plaintext workload specification, static resource checks, an aggregate policy decision, a reproducibility manifest and a unified CLI for the existing synthetic fixtures. These extend the original allowlist below. All exclusions and full advancement requirements remain in effect.
+[ADR 0007](../decisions/0007-plaintext-foundations.md) adds a local plaintext workload specification, static resource checks, an aggregate policy decision, a reproducibility manifest and a unified CLI for the existing synthetic fixtures. [ADR 0008](../decisions/0008-synthetic-observations.md) permits local synthetic observation files, checking, redacted diagnostics and compatible comparisons. These extend the original allowlist below. All exclusions and full advancement requirements remain in effect.
 
 ## Permitted work and budget
 
-Use original code, synthetic non-sensitive data, existing local Python and its standard library only. Zero paid spend, local development and unit tests only. No benchmark budget is released. Run `python3 tools/check_gates.py --require-plaintext` before work. Start with a real-value accuracy predicate and unit tests. The original allowlist below applies alongside the Phase B expansion above.
+Use original code, synthetic non-sensitive data, existing local Python and its standard library only. Zero paid spend, local development and unit tests only. No benchmark budget is released. Run `python3 tools/check_gates.py --require-plaintext` before work. Start with a real-value accuracy predicate and unit tests. The original allowlist below applies alongside the Phase B and C expansions above.
 
 | Allowed inside G0 | Boundary |
 |---|---|

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "generator": "pico-plaintext-v1",
+  "workload_sha256": "8a24c126a5c9eacd429140f44b10f3bc7a5ae0f7cf223aac89d382435099d405",
+  "observations": [
+    {
+      "fixture": "d8-b1-signed-00",
+      "slots": [
+        [
+          0,
+          1.169908576947594
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  ]
+}

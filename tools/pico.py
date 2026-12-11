@@ -11,6 +11,7 @@ from pathlib import Path
 from tools.check_gates import load, plaintext_ready
 from tools.cli_display import catalogue, summary
 from tools.fixtures import BATCHES, CASES, DIMENSIONS, REVISION, export
+from tools.observations import MAX_BYTES, MODE, ObservationError, diagnostics, parse_observations
 from tools.replay import replay_result
 from tools.report_checks import validate_report
 from tools.validation_report import build_report
@@ -43,20 +44,21 @@ def _read(path, limit, *, workload=False):
 
 
 def _source_digest():
-    sources = ("accuracy", "check_gates", "cli_display", "fixtures", "output_map", "pico",
-               "replay", "report_checks", "run_records",
+    sources = ("accuracy", "check_gates", "cli_display", "fixtures", "observations",
+               "output_map", "pico", "replay", "report_checks", "run_records",
                "validation_report", "verify_fixtures", "workload")
     return _sha(_encode({name: _sha(Path(__file__).with_name(name + ".py").read_bytes())
                          for name in sources}))
 
 
-def evaluate(raw: bytes, *, plan_only=False):
+def evaluate(raw: bytes, *, plan_only=False, observation_path=None):
     """Return only a bounded plan or a verified plaintext decision with provenance."""
     if not plaintext_ready(*load()):
         raise PermissionError("Plaintext work is on hold")
     workload = parse_workload(raw)
     plan = workload.plan()
-    result = {"version": workload.version, "mode": "synthetic_plaintext",
+    supplied = observation_path is not None
+    result = {"version": workload.version, "mode": MODE if supplied else "synthetic_plaintext",
               "workload_sha256": _sha(raw), "plan": plan}
     if plan["exceeded"]:
         return dict(result, decision="LIMIT_EXCEEDED")
@@ -65,6 +67,10 @@ def evaluate(raw: bytes, *, plan_only=False):
     if plan_only:
         return dict(result, decision="WITHIN_LIMITS")
 
+    observations = None
+    if supplied:
+        observations = parse_observations(_read(observation_path, MAX_BYTES), workload,
+                                          result["workload_sha256"])
     single = workload.fixture != "suite"
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp) / "fixtures"
@@ -74,9 +80,11 @@ def evaluate(raw: bytes, *, plan_only=False):
         if single and not (directory / "SHA256SUMS").read_bytes().endswith(
                 f"  {workload.fixture}/manifest.json\n".encode("ascii")):
             raise ValueError("Unexpected fixture identity")
-        report = build_report(directory, single_index_sha256=digest if single else None)
+        report = build_report(directory, single_index_sha256=digest if single else None,
+                              observations=observations)
         validate_report(report, single_fixture_id=workload.fixture if single else None)
-        if report["source"] != "local_fsum" or report["outputs"]["expected"] != plan["required"]["outputs"]:
+        source = "supplied_plaintext" if supplied else "local_fsum"
+        if report["source"] != source or report["outputs"]["expected"] != plan["required"]["outputs"]:
             raise ValueError("Workload and report disagree")
 
     result["manifest"] = {
@@ -85,7 +93,10 @@ def evaluate(raw: bytes, *, plan_only=False):
         "implementation": sys.implementation.name, "os": platform.system(), "arch": platform.machine(),
     }
     result["report"] = report
-    result["decision"] = "PASS" if report["status"] == "PASS" else "FAIL"
+    if supplied:
+        result["diagnostics"] = diagnostics(workload, observations, report)
+        result["manifest"]["diagnostics_sha256"] = _sha(_encode(result["diagnostics"]))
+    result["decision"] = report["status"]
     return result
 
 
@@ -121,7 +132,8 @@ def _command(args):
                 "digest_checked": args.sha256 is not None}, record["decision"] == "PASS"
 
     prior = _read(args.record, 131072) if args.command == "replay" else None
-    result = evaluate(raw, plan_only=args.command == "plan")
+    result = evaluate(raw, plan_only=args.command == "plan",
+                      observation_path=getattr(args, "observations", None))
     accepted = result["decision"] in ("PASS", "WITHIN_LIMITS")
     if prior is not None:
         result = replay_result(prior, result, _encode(result))
@@ -135,8 +147,9 @@ def main(argv=None):
     descriptions = {
         "list": "Browse approved synthetic fixtures without generating data",
         "validate": "Check the workload specification without executing",
-        "verify": "Check a saved JSON run against its workload without executing",
-        "compare": "Compare two compatible suite reports or two suite runs",
+        "verify": "Check a saved JSON run or observation check against its workload without executing",
+        "check": "Check local synthetic observations against verified references",
+        "compare": "Compare compatible suite reports, suite runs or observation checks",
         "plan": "Check resource and coverage limits before execution",
         "run": "Validate synthetic scores and return a run record",
         "replay": "Compare an earlier JSON run record byte for byte",
@@ -155,8 +168,10 @@ def main(argv=None):
             sub.add_argument("--case", action=_Once, choices=(*CASES, "batch"))
         else:
             sub.add_argument("workload", type=Path, help="Local v1 or v2 JSON specification")
+            if command == "check":
+                sub.add_argument("observations", type=Path, help="Local synthetic v1 observations")
             if command in ("replay", "verify"):
-                sub.add_argument("record", type=Path, help="Exact earlier JSON run stdout")
+                sub.add_argument("record", type=Path, help="Original JSON record")
             if command == "verify":
                 sub.add_argument("--sha256", action=_Once, help="Separately trusted run file SHA-256")
     args = parser.parse_args(argv)
@@ -173,7 +188,7 @@ def main(argv=None):
                 _encode({"saved": True, "sha256": _sha(data)}).decode("ascii"))
         else:
             output = data.decode("utf-8")
-    except WorkloadError as exc:
+    except (WorkloadError, ObservationError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
     except FileExistsError:
