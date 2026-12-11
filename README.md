@@ -4,6 +4,16 @@
 
 > Research-stage project. [G0](docs/decisions/0006-plaintext-g0.md) is on HOLD (8 of 9 verified). [Local synthetic plaintext implementation](docs/research/g0-09-decision.md) may proceed inside G0. Rights review is paused and encrypted work remains blocked. No production security claims, no validated commercial demand, no arbitrary-model or LLM support.
 
+## Run a synthetic plaintext check
+
+Use Python 3.10+ from the repository root. The [Phase B guide](docs/research/g0-phase-b.md) explains the specification, static limits, JSON decisions and exact replay. No installation required.
+
+```sh
+python3 tools/check_gates.py --require-plaintext
+python3 -m tools.pico plan examples/phase-b/single.json
+python3 -m tools.pico run examples/phase-b/single.json
+```
+
 ## Start here
 - [AGENTS.md](AGENTS.md): instructions for every coding agent.
 - [Plaintext fixtures and output validation](docs/research/g0-plaintext-fixtures.md) covers local generation, [independent integrity checks](docs/research/g0-plaintext-fixtures.md#verify-a-saved-export), replay and test evidence.
@@ -29,7 +39,8 @@ Python 3.10+ for the administrative checker. The archived encrypted setup is his
 docs/                   Playbook, research, decisions and templates
 roadmap/                Gate checklist and signoffs (canonical)
 experiments/phase-0/    Historical working prototype, raw synthetic evidence
-tools/                  Roadmap validation and plaintext accuracy checks
+examples/phase-b/       Single and full-suite plaintext specifications
+tools/                  Plaintext CLI, validation and roadmap checks
 tests/                  Gate and synthetic accuracy unit tests
 .github/                Contribution templates and lightweight CI
 ```

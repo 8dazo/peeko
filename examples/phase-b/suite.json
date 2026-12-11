@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "operation": "synthetic_affine",
+  "fixture": "suite",
+  "policy": {
+    "accuracy": "g0-real-v2",
+    "max_input_bytes": 4194304,
+    "max_outputs": 6000,
+    "max_products": 400000
+  }
+}

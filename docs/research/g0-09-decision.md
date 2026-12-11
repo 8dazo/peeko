@@ -6,9 +6,13 @@
 
 [Competition](../FOUNDER_PLAYBOOK.md) and [G0-02–05](g0-review.md) support checking every output after changes to shape or layout. Libraries already compute the operation. Local processing can suffice. Six public accounts across four groups do not demonstrate demand. [G0-06](g0-security-review.md) requires custody and explicit security limits. [G0-08](g0-protocol.md) supplies an independently checkable real accuracy rule. [G0-07](g0-07-us-closure.md) remains paused with US rights and host evidence unresolved. Pico is an internal working name.
 
+## Phase B expansion · 11 December 2026
+
+[ADR 0007](../decisions/0007-plaintext-foundations.md) adds a local plaintext workload specification, static resource checks, an aggregate policy decision, a reproducibility manifest and a unified CLI for the existing synthetic fixtures. These extend the original allowlist below. All exclusions and full advancement requirements remain in effect.
+
 ## Permitted work and budget
 
-Use original code, synthetic non-sensitive data, existing local Python and its standard library only. Zero paid spend, local development and unit tests only. No benchmark budget is released. Run `python3 tools/check_gates.py --require-plaintext` before work. Start with a real-value accuracy predicate and unit tests. Subsequent small changes may cover only the following.
+Use original code, synthetic non-sensitive data, existing local Python and its standard library only. Zero paid spend, local development and unit tests only. No benchmark budget is released. Run `python3 tools/check_gates.py --require-plaintext` before work. Start with a real-value accuracy predicate and unit tests. The original allowlist below applies alongside the Phase B expansion above.
 
 | Allowed inside G0 | Boundary |
 |---|---|

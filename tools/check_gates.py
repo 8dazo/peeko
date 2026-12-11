@@ -10,6 +10,7 @@ COUNTS = dict(zip(GATES, (9, 10, 8, 7, 6, 8, 8)))
 STATUSES = {"Pending", "In progress", "Blocked", "Verified"}
 REVIEWS = {"Pending", "Approved", "Rejected"}
 PLAINTEXT_DECISION = "docs/research/g0-09-decision.md"
+PHASE_B_DECISION = "docs/decisions/0007-plaintext-foundations.md"
 
 
 def evaluate(rows, signoffs):
@@ -37,7 +38,10 @@ def evaluate(rows, signoffs):
             go = s.get("encrypted_go", "")
             approved = (
                 approved and isinstance(go, str) and bool(go.strip())
-                and (ROOT / go.strip()).resolve() != (ROOT / PLAINTEXT_DECISION).resolve()
+                and (ROOT / go.strip()).resolve() not in {
+                    (ROOT / PLAINTEXT_DECISION).resolve(), (ROOT / PHASE_B_DECISION).resolve(),
+                    (ROOT / "docs/decisions/0006-plaintext-g0.md").resolve(),
+                }
             )
         passed = prior and done == len(items) and approved
         result[g] = {"required": len(items), "verified": done, "decision": "PASS" if passed else "HOLD"}
@@ -46,12 +50,13 @@ def evaluate(rows, signoffs):
 
 
 def plaintext_ready(rows, signoffs, root=ROOT):
-    """Check only the limited authorization in ADR 0006, never a gate pass."""
+    """Check only the limited authorization in ADRs 0006 and 0007, never a gate pass."""
     evaluate(rows, signoffs)
     root = root.resolve()
     items = {r["id"]: r for r in rows if r["gate"] == "G0"}
     return (
         signoffs["G0"]["status"] == "Pending"
+        and (root / PHASE_B_DECISION).is_file()
         and items["G0-09"]["evidence"] == PLAINTEXT_DECISION
         and all(
             r["status"] == ("Blocked" if key == "G0-07" else "Verified")
@@ -74,7 +79,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     checks = parser.add_mutually_exclusive_group()
     checks.add_argument("--require", choices=GATES, help="Exit 1 unless this gate and predecessors pass")
-    checks.add_argument("--require-plaintext", action="store_true", help="Check only ADR 0006 local plaintext scope")
+    checks.add_argument("--require-plaintext", action="store_true", help="Check only the local plaintext scope")
     args = parser.parse_args()
     try:
         rows, signoffs = load()

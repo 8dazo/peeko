@@ -85,8 +85,14 @@ Darwin arm64, Python 3.14.7. Eight focused report tests passed. `python3 -m unit
 
 [Phase A record](research/g0-phase-a.md) documents all six plaintext reliability tasks. Prefer observation_records for duplicate detection. Use report checks before comparing compatible full suites. On Darwin arm64 with Python 3.14.7, 50 repository tests and the archived invalid-input test passed. Only the real CKKS test was excluded. The saved suite report remained byte-identical across 1,012 fixtures and 5,736 outputs. The injected missing record and padding error were detected. No raw report data committed. Scoped READY, strict G0 HOLD at 8/9.
 
+## 2026-12-11 · Phase B first implementation · base b85215f
+
+[ADR 0007](decisions/0007-plaintext-foundations.md) records the founder's plaintext scope expansion. See [Phase B instructions and evidence](research/g0-phase-b.md). Use `python3 -m tools.pico plan examples/phase-b/single.json` after checking readiness. The CLI plans, runs and replays synthetic affine specifications. Static counts cannot establish performance or actual resource consumption. No new dependencies or encrypted work.
+
+On Darwin arm64 and Python 3.14.7, 59 repository tests and the isolated archived invalid-input test passed. Excluded only the archived real CKKS test. Both example records replayed exactly, and the full suite matched the Phase A report across 1,012 fixtures and 5,736 logical outputs. The plaintext check returned READY. G0 remains 8/9 HOLD, strict exit 1. No checklist or signoff changes.
+
 ## Next action sequence
-1. Run both gate checks. Phase A is complete. Reuse the plaintext tools for local regression checks. No other G0 acceptance item is pending within the current plaintext scope. Review any proposed scope expansion before implementation.
+1. Run the regular gate checker and `--require-plaintext`. For a next scoped improvement, distinguish source, environment, specification and report changes in replay diagnostics using fixed categories only. Keep exact matching and redaction intact. No new workload family, dependency or backend is approved.
 2. Founder direction is to leave G0-07 indefinitely deferred. Do not schedule or resume rights research unless explicitly reopened. Preserve prior evidence. The hold still prevents encrypted work and later-gate advancement under ADR 0006.
 
 ## Copy into a new Codex session
